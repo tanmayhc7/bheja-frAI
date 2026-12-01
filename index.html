@@ -4181,6 +4181,15 @@ var GLOSSARY=[
  {id:'weight',term:'weight',pat:'weights?',def:'A number that says how much one input counts. A big weight makes that input matter more, and a negative weight pulls the total down.'},
  {id:'wsum',term:'weighted sum',pat:'weighted sum',def:'Multiply each input by its weight and add up the results. It is the core calculation inside a neuron.'}
 ];
+/* ================= EDITIONS =================
+   The full page has all 20 phases. The friends edition leaves out Phase 19 (Capstone Projects).
+   To turn it on, run this before the main script: window.EDITION='friends'. The Mac app does that for you. */
+var EDITION=(typeof window.EDITION==='string')?window.EDITION:'full';
+if(EDITION==='friends'){
+  PHASES=PHASES.filter(function(p){return p.n!==19});
+  GLOSSARY=GLOSSARY.filter(function(g){return g.id!=='capstone'});
+}
+
 var GL_RX=null,GL_BY={};
 /* Glossary links open in a new tab. On the site itself that is this same page with a #g-term hash. Anywhere else (a preview or embed) they point at the public site. */
 var PAGES='https://tanmayhc7.github.io/bheja-frAI/';
@@ -4299,7 +4308,7 @@ function viewHome(v){
     h('div',{class:'hero-copy'},
       h('span',{class:'eyebrow',text:'Interactive field guide / AI engineering'}),
       h('h1',{id:'view-title',tabindex:'-1',text:'Learn the ideas behind AI by moving them around'}),
-      h('p',{text:all.length+' short lessons across 20 phases. Each one has something to play with and two quick questions.'}),
+      h('p',{text:all.length+' short lessons across '+PHASES.length+' phases. Each one has something to play with and two quick questions.'}),
       h('p',{class:'note'},'Nothing to install. ',h('a',{href:'#prereqs',text:'See what you need before you start'}))),
     h('div',{class:'hero-panel'},
       h('div',{class:'hero-panel-top'},h('span',{class:'eyebrow',text:'Course snapshot'}),h('span',{class:'live-dot','aria-hidden':'true'})),
