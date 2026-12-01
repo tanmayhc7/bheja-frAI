@@ -17,7 +17,9 @@ s=s[:i]+"<script>window.EDITION='friends';window.PLATFORM='mac';</script>\n"+s[i
 open(sys.argv[2],'w',encoding='utf-8').write(s)
 PY
 for f in "$ROOT"/*.mp4 "$ROOT"/*.png "$ROOT"/*.jpg "$ROOT"/media; do [ -e "$f" ] && cp -r "$f" "$WORK/app/site/" || true; done
-[ -f "$WORK/icon.icns" ] || (cd "$WORK" && python3 "$HERE/make-icon.py")
+if [[ ! -f "$WORK/icon.icns" || "$HERE/brand-icon.png" -nt "$WORK/icon.icns" || "$HERE/make-icon.py" -nt "$WORK/icon.icns" ]]; then
+  python3 "$HERE/make-icon.py" "$WORK"
+fi
 cd "$WORK"
 [ -d node_modules ] || { cp "$HERE/package.json" .; npm install --no-audit --no-fund; }
 for arch in arm64 x64; do
