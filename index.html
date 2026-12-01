@@ -363,6 +363,15 @@ body{background-image:radial-gradient(circle at 8% 4%,color-mix(in srgb,var(--ac
 .watch summary{cursor:pointer}
 .watch details ol{margin:8px 0 0;padding-inline-start:24px}
 .watch details li+li{margin-top:4px}
+.res-note{max-width:70ch}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.res-card{display:flex;flex-direction:column;gap:6px;min-width:0;height:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.res-card:hover,.res-card:focus-visible{border-color:var(--accent)}
+.res-card strong{font-size:1rem}
+.res-card span{font-size:.9rem;color:var(--ink2)}
+.res-card .tagline{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.res-tbl td:first-child,.res-tbl th:first-child{min-width:190px}
+.other-apps{margin-top:8px}
 .mac-titlebar{display:none}
 [data-platform="mac"] .mac-titlebar{display:block;height:32px;-webkit-app-region:drag}
 [data-platform="mac"] body{padding-top:0}
@@ -378,6 +387,7 @@ body{background-image:radial-gradient(circle at 8% 4%,color-mix(in srgb,var(--ac
       <span class="pill xp"><span id="st-xp">0</span> XP</span>
       <span class="pill"><span id="st-streak">0</span>-day streak</span>
       <span class="pill"><span id="st-done">0</span>/<span id="st-total">0</span> lessons</span>
+      <a class="btn ghost small" id="res-link" href="#resources">Resources</a>
       <a class="btn ghost small" id="gl-link" href="#glossary" target="_blank" rel="noopener">Glossary</a>
       <details class="progress-files" id="progress-files">
         <summary class="btn ghost small">Progress file</summary>
@@ -4317,7 +4327,8 @@ function viewHome(v){
       h('h1',{id:'view-title',tabindex:'-1',text:'Learn AI by seeing it work'}),
       h('p',{text:'Move the numbers, watch what changes, and check your understanding with two quick questions.'}),
       resume,
-      h('p',{class:'hero-meta',text:all.length+' lessons across '+PHASES.length+' phases · '+(IS_MAC?'Works offline':'No account needed')})),
+      h('p',{class:'hero-meta',text:all.length+' lessons across '+PHASES.length+' phases · '+(IS_MAC?'Works offline':'No account needed')}),
+      h('p',{class:'hero-meta',text:'Made for everyone, including people who want very little math. Each lesson starts from zero.'})),
     h('figure',{class:'hero-feature'},
       lessonVideo('Gradient descent in 13 seconds',EXPLAINERS['gradient-descent'],'none'),
       h('figcaption',null,
@@ -4337,6 +4348,7 @@ function viewHome(v){
   v.append(h('section',{class:'sec phase-section','aria-labelledby':'ph-h'},
     h('div',{class:'section-head'},h('h2',{id:'ph-h',text:'Course map'}),h('span',{class:'section-note',text:PHASES.length+' phases · '+all.length+' lessons'})),
     key,grid));
+  v.append(otherApps());
 }
 
 function leadsTo(n){var o=[];Object.keys(NEEDS).forEach(function(k){if(NEEDS[k].indexOf(n)>-1)o.push(+k)});return o}
@@ -4541,6 +4553,67 @@ function initProgressFiles(){
   });
 }
 
+var OTHER_APPS=[
+  {name:'AlgoLingo',tag:'Python and data structures',text:'Learn Python, then data structures and algorithms, with code beside step-through visuals and a quiz at the end of each chapter.',url:'https://github.com/tanmayhc7/AlgoLingo'},
+  {name:'System Design 101',tag:'System design',text:'Interactive lessons on system design, from caching and databases to full interview problems, with demos and quizzes.',url:'https://tanmayhc7.github.io/SystemDesign101/'}];
+function otherApps(){
+  var ul=h('ul',{class:'res-grid'});
+  OTHER_APPS.forEach(function(a){ul.append(h('li',null,h('a',{class:'res-card',href:a.url,target:'_blank',rel:'noopener'},h('span',{class:'tagline',text:a.tag}),h('strong',{text:a.name}),h('span',{text:a.text}))))});
+  return h('section',{class:'sec other-apps','aria-labelledby':'oa-h'},
+    h('div',{class:'section-head'},h('h2',{id:'oa-h',text:'Try our other courses and apps'}),h('span',{class:'section-note',text:'Opens in a new tab'})),ul);
+}
+var CERTS=[
+  ['Claude Academy badges','Free, anyone','Courses from first chat to the API. Badges are not exam credentials.','https://academy.claude.com','Study: the courses themselves'],
+  ['Claude certification exams (Associate, Developer, Architect)','Paid, partners only','Proctored exams. Only people at Claude Partner Network organizations can register, with a company email.','https://anthropic-partners.skilljar.com/page/faq-certifications','Study: Claude Academy'],
+  ['AWS Certified AI Practitioner','Foundational','Concepts of AI, machine learning and generative AI, with AWS services. No coding needed.','https://aws.amazon.com/certification/certified-ai-practitioner/','Study: AWS Skill Builder exam prep'],
+  ['AWS Certified Machine Learning Engineer, Associate','Associate','Building and running ML and generative AI in production. The exam was being updated in fall 2026, so check the current version.','https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/','Study: AWS Skill Builder exam prep'],
+  ['AWS Certified Generative AI Developer, Professional','Professional','Foundation models, RAG and production generative AI on AWS.','https://aws.amazon.com/certification/certified-generative-ai-developer-professional/','Study: AWS Skill Builder exam prep'],
+  ['Google Cloud Generative AI Leader','Any role, no hands-on needed','What generative AI can do for a business, and Google Cloud’s offerings. 90 minutes.','https://cloud.google.com/learn/certification/generative-ai-leader','Study: Google Cloud Skills Boost learning path'],
+  ['Google Cloud Professional Machine Learning Engineer','Professional','Building, deploying and monitoring ML and generative AI on Google Cloud. Google recommends 3+ years of hands-on experience.','https://cloud.google.com/learn/certification/machine-learning-engineer','Study: Google Cloud Skills Boost learning path'],
+  ['Microsoft Azure AI Fundamentals (AI-901)','Foundational','Replaced AI-900, which retired on June 30, 2026.','https://learn.microsoft.com/certifications/azure-ai-fundamentals','Study: Microsoft Learn training'],
+  ['Microsoft Azure AI Apps and Agents Developer (AI-103)','Associate','Replaced the AI-102 Azure AI Engineer exam, which retired on June 30, 2026.','https://learn.microsoft.com/credentials/certifications/','Study: Microsoft Learn training']];
+var STUDY=[
+  ['Start here, little or no math',[
+    ['Claude Academy','Free courses from “what is AI” to building with the API.','https://academy.claude.com'],
+    ['Google Machine Learning Crash Course','Free, short lessons with interactive exercises.','https://developers.google.com/machine-learning/crash-course'],
+    ['Generative AI for Beginners (Microsoft)','Free, open source lessons with code samples.','https://github.com/microsoft/generative-ai-for-beginners'],
+    ['Kaggle Learn','Free, bite-size Python, pandas and machine learning courses.','https://www.kaggle.com/learn'],
+    ['DeepLearning.AI short courses','Short, hands-on courses on LLM topics. Many are free.','https://www.deeplearning.ai/short-courses/']]],
+  ['Build with language models',[
+    ['Hugging Face LLM course','Free. Transformers, fine-tuning and sharing models.','https://huggingface.co/learn/llm-course'],
+    ['Hugging Face Agents course','Free. Build agents step by step.','https://huggingface.co/learn/agents-course'],
+    ['LLM course by Maxime Labonne','Free, open source roadmap with notebooks.','https://github.com/mlabonne/llm-course'],
+    ['Prompt Engineering Guide','Free reference on prompting techniques.','https://www.promptingguide.ai']]],
+  ['Go deeper, some math',[
+    ['Neural Networks: Zero to Hero (Andrej Karpathy)','Free videos that build a GPT from scratch.','https://karpathy.ai/zero-to-hero.html'],
+    ['Practical Deep Learning (fast.ai)','Free, code first, for people who can already code.','https://course.fast.ai'],
+    ['Neural networks (3Blue1Brown)','Free visual explanations of how networks learn.','https://www.3blue1brown.com/topics/neural-networks'],
+    ['Stanford CS224N: NLP with deep learning','Free course materials and lectures.','https://web.stanford.edu/class/cs224n/']]],
+  ['Prepare for a cloud certification',[
+    ['AWS Skill Builder','Official training and exam prep plans. A free tier is available.','https://skillbuilder.aws'],
+    ['Google Cloud Skills Boost','Official learning paths and labs. Some content is free.','https://www.cloudskillsboost.google'],
+    ['Microsoft Learn','Official training paths for Azure AI.','https://learn.microsoft.com/training/']]]];
+function viewResources(v){
+  var tb=h('tbody');
+  CERTS.forEach(function(c){tb.append(h('tr',null,
+    h('td',null,h('a',{href:c[3],target:'_blank',rel:'noopener',text:c[0]})),
+    h('td',{text:c[1]}),h('td',{text:c[2]+' '+c[4]+'.'})))});
+  var box=h('div',{class:'phv'},crumbs([['#home','All phases']],'Resources'),
+    h('h1',{id:'view-title',tabindex:'-1',text:'Resources and certifications'}),
+    h('p',{class:'blurb res-note',text:'Where to keep studying after these lessons, and certifications you can work toward. You do not need a certification to learn AI. Most of the study material below is free.'}),
+    h('h2',{class:'sub',text:'Free places to study'}));
+  STUDY.forEach(function(g){
+    var ul=h('ul',{class:'res-grid'});
+    g[1].forEach(function(r){ul.append(h('li',null,h('a',{class:'res-card',href:r[2],target:'_blank',rel:'noopener'},h('strong',{text:r[0]}),h('span',{text:r[1]}))))});
+    box.append(h('h3',{class:'note',text:g[0]}),ul);
+  });
+  box.append(
+    h('h2',{class:'sub',text:'Certifications'}),
+    h('p',{class:'note res-note',text:'Last checked December 1, 2026. Exams, prices and retirement dates change often, so confirm everything on the official page before you pay. Foundational exams suit beginners and need no coding.'}),
+    h('div',{class:'scroll'},h('table',{class:'res-tbl'},h('thead',null,h('tr',null,h('th',{text:'Certification'}),h('th',{text:'Level'}),h('th',{text:'What it covers and where to study'}))),tb)),
+    otherApps());
+  v.append(box);
+}
 function viewPrereqs(v){
   var tb=h('tbody');PHASES.forEach(function(p){tb.append(h('tr',null,h('td',null,h('a',{href:'#p-'+p.n,text:'Phase '+p.n+': '+p.name})),h('td',{text:PHASE_PRE[p.n]||''})))});
   var ul=function(a){var u=h('ul',{class:'plain'});a.forEach(function(t){u.append(h('li',{text:t}))});return u};
@@ -4584,9 +4657,10 @@ function route(force,keepPosition){
   else if(gloss)viewGloss(v,/^g-/.test(k)?k.slice(2):null);
   else if(k==='about')viewAbout(v);
   else if(k==='prereqs')viewPrereqs(v);
+  else if(k==='resources')viewResources(v);
   else if(k==='practice')viewPractice(v);
   else viewHome(v);
-  cur=i;document.title=gloss?'Glossary | bheja frAI':'bheja frAI';
+  cur=i;document.title=gloss?'Glossary | bheja frAI':k==='resources'?'Resources | bheja frAI':'bheja frAI';
   if(!keepPosition&&!/^g-/.test(k)){
     document.documentElement.scrollTop=0;document.body.scrollTop=0;
     if(booted){var t=$('#lesson-title')||$('#view-title');if(t)t.focus({preventScroll:true})}
