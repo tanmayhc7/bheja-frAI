@@ -1,54 +1,65 @@
+<div align="center">
+
 # bheja frAI
 
-A hands-on introduction to AI engineering. Work through short browser-based lessons with animations, interactive demos, and quick quizzes, from vectors and model evaluation to LLMs, agents, and production systems.
+**Learn AI engineering on your Mac. Short lessons, live demos, quick quizzes.**
 
-**[Open the course](https://tanmayhc7.github.io/bheja-frAI/)** · [Check prerequisites](https://tanmayhc7.github.io/bheja-frAI/#prereqs) · [Browse the glossary](https://tanmayhc7.github.io/bheja-frAI/#glossary)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-0B7A8A?style=for-the-badge&logo=apple&logoColor=white)
+![Apple silicon and Intel](https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-supported-0B7A8A?style=for-the-badge)
+![Works offline](https://img.shields.io/badge/Works-offline-0B7A8A?style=for-the-badge)
 
-## What you’ll learn
+</div>
 
-The course spans 20 phases. Start with Setup and Tooling, or pick a phase that matches what you want to learn.
+---
+
+## What you get
+
+- **193 short lessons across 19 phases**, from vectors and model evaluation to LLMs, agents, and production systems
+- **An interactive demo and a two-question quiz** in every lesson
+- **A glossary** that opens at the word you tapped
+- **XP, streaks, and a progress file** you can export and import as a JSON backup
+- **No account, no internet, no tracking.** Your progress stays inside the app.
 
 | Area | Example topics |
 | --- | --- |
 | Foundations | Python environments, vectors, gradient descent, precision and recall |
-| Models and modalities | Transformers, tokenization, diffusion, vision, and audio |
-| LLM applications | Retrieval-augmented generation (RAG), structured outputs, tool calling, and evaluation |
-| Agents and workflows | Model Context Protocol (MCP), agent loops, approval gates, and handoffs |
-| Production and safety | Serving costs, observability, rollout, guardrails, and failure modes |
-| Extra topics from other syllabi | Open vs closed models, choosing a model, ReAct, BPE, chat templates, GRPO, vector store options, Hugging Face Hub, and content moderation |
-| ML system design | Baselines, deployment, drift monitoring, feature stores, and [interview practice](https://tanmayhc7.github.io/bheja-frAI/#practice) |
+| Models and modalities | Transformers, tokenization, diffusion, vision, audio |
+| LLM applications | RAG, structured outputs, tool calling, evaluation |
+| Agents and workflows | MCP, agent loops, approval gates, handoffs |
+| Production and safety | Serving costs, observability, rollout, guardrails |
+| ML system design | Baselines, drift monitoring, feature stores, interview practice |
 
-The home page gives you a starting point and lets you resume where you left off. XP, streaks, and lesson completion are saved in your browser. Open **Progress file** in the header to export or import a JSON backup.
+## Install
 
-## Run locally
+1. **Pick your download.** Apple menu → **About This Mac** shows your chip.
 
-Start a local server with Python 3 from the repository root.
+   | Your Mac | File |
+   | --- | --- |
+   | Apple silicon (M1 or newer) | `bheja-frAI-mac-arm64.zip` |
+   | Intel | `bheja-frAI-mac-x64.zip` |
+
+2. **Unzip it** and drag **bheja frAI** into your **Applications** folder.
+3. **Open it the first time with one extra step.** The app is not notarized by Apple, so macOS asks you to confirm. Use whichever is easiest:
+
+   | Option | Steps |
+   | --- | --- |
+   | Right click | Right click the app → **Open** → **Open** |
+   | Settings | If macOS only offers *Move to Trash*: **System Settings → Privacy & Security** → scroll down → **Open Anyway** |
+   | Terminal | `xattr -cr "/Applications/bheja frAI.app" && codesign --force --deep --sign - "/Applications/bheja frAI.app"` |
+
+   You only do this once. After that it opens like any other app.
+
+> Needs **macOS 13 (Ventura)** or newer.
+
+## Build it yourself
+
+You need Node.js, npm, Python 3, and `zip`.
 
 ```sh
-python3 -m http.server --bind 127.0.0.1 8000
+bash mac/build.sh
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000/). The site uses plain HTML, CSS, and JavaScript and requires no build step.
-
-## Develop and test
-
-| Path | Purpose |
-| --- | --- |
-| [`index.html`](index.html) | Site, lesson definitions, quizzes, and interactive demos |
-| [`media/`](media/) | Video assets used by lessons |
-| [`drafts/`](drafts/) | Earlier lesson and demo drafts |
-| [`tests/`](tests/) | Browser simulation and canvas smoke tests |
-
-To add a lesson, define a demo in `DEMOS` and register it with `lesson(phaseNumber, definition)` in `index.html`. Keep existing lesson IDs stable because browser progress is saved by ID.
-
-Run the smoke tests from the repository root with Node.js and npm.
-
-```sh
-cd tests
-npm ci
-npm run smoke
-npm run smoke-canvas
-```
+The script packages the app for Apple silicon and Intel and writes both zips to `mac/_build/dist/`. If [`rcodesign`](https://github.com/indygreg/apple-platform-rs) is installed it also ad-hoc signs the apps.
 
 ## Credits
 
