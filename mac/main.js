@@ -1,6 +1,6 @@
 // Mac app shell for bheja frAI. It only opens the bundled page (site/index.html).
 // Glossary links open in a second app window. Web links open in the default browser.
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, nativeTheme, shell } = require('electron');
 const path = require('path');
 
 const PAGE = path.join(__dirname, 'site', 'index.html');
@@ -12,7 +12,8 @@ function isWeb(url) {
 function openWindow(opts) {
   const win = new BrowserWindow(Object.assign({
     width: 1180, height: 860, minWidth: 360, minHeight: 520,
-    title: 'bheja frAI', backgroundColor: '#EAF3F1',
+    title: 'bheja frAI', titleBarStyle: 'hiddenInset',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#101F23' : '#EAF3F1',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false }
   }, opts || {}));
   win.webContents.setWindowOpenHandler(({ url }) => {

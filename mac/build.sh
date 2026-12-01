@@ -13,7 +13,7 @@ python3 - "$ROOT/index.html" "$WORK/app/site/index.html" <<'PY'
 import sys
 s=open(sys.argv[1],encoding='utf-8').read()
 i=s.index('<script')
-s=s[:i]+"<script>window.EDITION='friends';</script>\n"+s[i:]
+s=s[:i]+"<script>window.EDITION='friends';window.PLATFORM='mac';</script>\n"+s[i:]
 open(sys.argv[2],'w',encoding='utf-8').write(s)
 PY
 for f in "$ROOT"/*.mp4 "$ROOT"/*.png "$ROOT"/*.jpg "$ROOT"/media; do [ -e "$f" ] && cp -r "$f" "$WORK/app/site/" || true; done
