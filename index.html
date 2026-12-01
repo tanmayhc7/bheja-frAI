@@ -1,4 +1,5 @@
 <title>bheja frAI</title>
+<link rel="icon" href="media/brand-icon.png" type="image/png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
@@ -333,7 +334,7 @@ body{background-image:radial-gradient(circle at 8% 4%,color-mix(in srgb,var(--ac
 .theme-toggle:hover,.progress-files summary:hover{border-color:var(--accent)}
 .theme-icon{width:20px;height:20px;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:1.3rem;letter-spacing:-.02em}
-.brand::before{content:"";width:28px;height:28px;border:3px solid var(--accent);border-radius:50%;background:linear-gradient(var(--accent),var(--accent)) center/100% 7px no-repeat;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 12%,transparent);flex:none}
+.brand-mark{display:block;width:38px;height:38px;flex:none}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);align-items:center;gap:clamp(24px,4.5vw,56px);padding-top:26px}
 .hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
 .hero h1{max-width:14ch;font-size:clamp(2.55rem,5vw,4.15rem);line-height:1.04;letter-spacing:-.04em}
@@ -372,7 +373,7 @@ body{background-image:radial-gradient(circle at 8% 4%,color-mix(in srgb,var(--ac
 <div class="mac-titlebar" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#home">bheja frAI</a>
+    <a class="brand" href="#home"><img class="brand-mark" src="media/brand-icon.png" width="38" height="38" alt="">bheja frAI</a>
     <div class="stats" aria-label="Your progress">
       <span class="pill xp"><span id="st-xp">0</span> XP</span>
       <span class="pill"><span id="st-streak">0</span>-day streak</span>

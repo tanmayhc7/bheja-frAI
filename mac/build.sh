@@ -17,12 +17,15 @@ s=s[:i]+"<script>window.EDITION='friends';window.PLATFORM='mac';</script>\n"+s[i
 open(sys.argv[2],'w',encoding='utf-8').write(s)
 PY
 for f in "$ROOT"/*.mp4 "$ROOT"/*.png "$ROOT"/*.jpg "$ROOT"/media; do [ -e "$f" ] && cp -r "$f" "$WORK/app/site/" || true; done
-[ -f "$WORK/icon.icns" ] || (cd "$WORK" && python3 "$HERE/make-icon.py")
+if [[ ! -f "$WORK/icon.icns" || "$HERE/brand-icon.png" -nt "$WORK/icon.icns" || "$HERE/make-icon.py" -nt "$WORK/icon.icns" ]]; then
+  python3 "$HERE/make-icon.py" "$WORK"
+fi
 cd "$WORK"
 [ -d node_modules ] || { cp "$HERE/package.json" .; npm install --no-audit --no-fund; }
+APP_VERSION="$(node -p 'require("./app/package.json").version')"
 for arch in arm64 x64; do
   npx @electron/packager app "bheja frAI" --platform=darwin --arch=$arch --electron-version=$EV \
-    --icon=icon.icns --app-bundle-id=com.tanmayhc7.bhejafrai --out=dist --overwrite --prune=false
+    --icon=icon.icns --app-version="$APP_VERSION" --build-version="$APP_VERSION" --app-bundle-id=com.tanmayhc7.bhejafrai --out=dist --overwrite --prune=false
   command -v rcodesign >/dev/null && rcodesign sign "dist/bheja frAI-darwin-$arch/bheja frAI.app" || echo "rcodesign not found: apps left unsigned (README has the friend-side fix)"
   (cd dist && rm -f "bheja-frAI-mac-$arch.zip" && zip -qr -y "bheja-frAI-mac-$arch.zip" "bheja frAI-darwin-$arch")
 done
