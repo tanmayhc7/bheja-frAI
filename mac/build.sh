@@ -26,7 +26,10 @@ APP_VERSION="$(node -p 'require("./app/package.json").version')"
 for arch in arm64 x64; do
   npx @electron/packager app "bheja frAI" --platform=darwin --arch=$arch --electron-version=$EV \
     --icon=icon.icns --app-version="$APP_VERSION" --build-version="$APP_VERSION" --app-bundle-id=com.tanmayhc7.bhejafrai --out=dist --overwrite --prune=false
-  command -v rcodesign >/dev/null && rcodesign sign "dist/bheja frAI-darwin-$arch/bheja frAI.app" || echo "rcodesign not found: apps left unsigned (README has the friend-side fix)"
+  APP="dist/bheja frAI-darwin-$arch/bheja frAI.app"
+  if command -v rcodesign >/dev/null; then rcodesign sign "$APP"
+  elif command -v codesign >/dev/null; then codesign --force --deep --sign - "$APP"
+  else echo "No signer found: apps left unsigned (README has the friend-side fix)"; fi
   (cd dist && rm -f "bheja-frAI-mac-$arch.zip" && zip -qr -y "bheja-frAI-mac-$arch.zip" "bheja frAI-darwin-$arch")
 done
 ls -lh dist/*.zip

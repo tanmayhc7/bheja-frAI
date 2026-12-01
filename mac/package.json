@@ -1,11 +1,11 @@
 {
   "name": "bheja-frai",
   "productName": "bheja frAI",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "bheja frAI: a hands-on introduction to AI engineering, as a Mac app",
   "main": "main.js",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "devDependencies": {
     "@electron/packager": "^18.3.6",
     "electron": "45.5.0"
