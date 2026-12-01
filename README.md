@@ -33,7 +33,7 @@
 
 The web course has **194 short lessons across 20 phases**, from Python and math through transformers, LLM applications, agents, and production. Each lesson includes an interactive demo and a two-question quiz. The glossary explains terms in context, and you can export your progress as JSON.
 
-It is made for everyone, including people who want very little math: each lesson starts from zero, and the math lessons stay at the intuition level. The **Resources** tab in the header lists free places to keep studying and AI certifications you can work toward, and the bottom of the home page links to our other courses, [AlgoLingo](https://github.com/tanmayhc7/AlgoLingo) and [System Design 101](https://tanmayhc7.github.io/SystemDesign101/).
+It is made for everyone, including people who want very little math: each lesson starts from zero, and the math lessons stay at the intuition level. The **Resources** tab in the header lists free places to keep studying and AI certifications you can work toward, and the bottom of the home page links to our other courses, [AlgoLingo](https://tanmayhc7.github.io/AlgoLingo/) and [System Design 101](https://tanmayhc7.github.io/SystemDesign101/).
 
 > [!TIP]
 > The offline Mac edition has **193 lessons across 19 phases**. It saves progress on your Mac.
