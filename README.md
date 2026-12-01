@@ -15,6 +15,7 @@ The course spans 20 phases. Start with Setup and Tooling, or pick a phase that m
 | LLM applications | Retrieval-augmented generation (RAG), structured outputs, tool calling, and evaluation |
 | Agents and workflows | Model Context Protocol (MCP), agent loops, approval gates, and handoffs |
 | Production and safety | Serving costs, observability, rollout, guardrails, and failure modes |
+| Extra topics from other syllabi | Open vs closed models, choosing a model, ReAct, BPE, chat templates, GRPO, vector store options, Hugging Face Hub, and content moderation |
 | ML system design | Baselines, deployment, drift monitoring, feature stores, and [interview practice](https://tanmayhc7.github.io/bheja-frAI/#practice) |
 
 The home page gives you a starting point and lets you resume where you left off. XP, streaks, and lesson completion are saved in your browser. Open **Progress file** in the header to export or import a JSON backup.

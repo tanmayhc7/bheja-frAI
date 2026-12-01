@@ -2235,6 +2235,295 @@ DEMOS.sdfixes=function(host){sorter(host,{intro:'From the course cheat sheet: ma
  {t:'Serving fills -1 for a new user, training fills 365.',a:2,why:'Two code paths.'},
  {t:'Accuracy drops while the inputs stay quiet.',a:3,why:'Concept drift.'},
  {t:'60 false alarms a day.',a:4,why:'50 features checked hourly at 0.05.'}]})};
+/* ---- Demos for the gap lessons (roadmap.sh and Hugging Face course) ---- */
+function nfmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+
+DEMOS.role=function(host){sorter(host,{intro:'Is each task mostly AI engineering (building with a model) or ML engineering (building the model)?',choices:['AI engineer','ML engineer'],end:'Ask: am I changing the model, or building a product around it? Many jobs mix both, so read the posting for which half dominates.',items:[
+ {t:'Add retrieval and an eval set to a support assistant.',a:0,why:'The model stays as it is. The product around it changes.'},
+ {t:'Train a model on 64 GPUs and watch the loss curve.',a:1,why:'This changes the model itself.'},
+ {t:'Write prompts, tool descriptions and guardrails for a new feature.',a:0,why:'This is product work on top of an existing model.'},
+ {t:'Clean and label a training set, then tune the learning rate.',a:1,why:'This is the training side.'},
+ {t:'Compare three model APIs on cost and quality for one product.',a:0,why:'Choosing and testing models is AI engineering.'},
+ {t:'Design a new loss function for a research model.',a:1,why:'This is model building.'}]})};
+
+DEMOS.agi=function(host){sorter(host,{intro:'Does each system exist today (narrow AI), or would it count as AGI?',choices:['Exists today','Would be AGI'],end:'Every model you can use now is narrow AI, even the very capable ones. AGI has no agreed test, so ask for one.',items:[
+ {t:'A model that translates between 100 languages.',a:0,why:'Impressive, but it is built and tested for one kind of task.'},
+ {t:'A system that could learn any job a person can do, with no special setup.',a:1,why:'General ability across any intellectual task is the definition.'},
+ {t:'A coding assistant that fixes bugs in a repository.',a:0,why:'A strong tool for a set of tasks.'},
+ {t:'One system that does research, cooks, drives and files your taxes as well as you, with no retraining.',a:1,why:'This is the broad, general ability AGI means.'},
+ {t:'A chatbot that answers questions about your own documents.',a:0,why:'Narrow AI with retrieval.'}]})};
+
+DEMOS.askhelp=function(host){checks(host,{intro:'You are stuck on a bug and about to post. Tick what your question includes.',label:'Question quality',items:[
+ ['The exact error text','Copy it. Do not retype it or paste a screenshot of text.'],
+ ['What you ran','The command or code, as text.'],
+ ['What you expected to happen','One sentence.'],
+ ['What you already tried','So nobody repeats it.'],
+ ['The smallest example that still fails','Cut everything else away.'],
+ ['Versions','Python, the library and your operating system.']],
+ say:function(d,n){return n===0?'"It does not work" gets no useful answers.':n<4?'Better, but someone still has to ask follow-up questions.':n<6?'Good. At most one follow-up is needed.':'Someone can reproduce it and answer in one reply.'}})};
+
+DEMOS.topkrep=function(host){
+  var W=[['blue',3.0],['clear',2.2],['cloudy',1.8],['grey',1.4],['falling',0.2],['pizza',-1.0]],K=6,R=1,bx,say=h('p',{class:'result','aria-live':'polite'});
+  function draw(){
+    var lg=W.map(function(w,i){var l=w[1];if(i===0)l=l>0?l/R:l*R;return l});
+    var ex=lg.map(function(l){return Math.exp(l)}),idx=ex.map(function(e,i){return i}).sort(function(a,b){return ex[b]-ex[a]}),keep={};
+    idx.slice(0,K).forEach(function(i){keep[i]=1});
+    var sum=0;idx.forEach(function(i){if(keep[i])sum+=ex[i]});
+    bx.set(W.map(function(w,i){var p=keep[i]?ex[i]/sum:0;return {label:w[0]+(i===0?' (used before)':''),pct:p*100,val:keep[i]?(p*100).toFixed(1)+'%':'cut',cut:!keep[i]}}));
+    say.textContent='Top-k '+K+' keeps '+K+' of 6 words'+(R>1?'. "blue" is divided by '+R.toFixed(2)+' because it was used before.':'. No repetition penalty.')+(R>=1.8?' This much penalty pushes "blue" below words that make less sense.':'');
+  }
+  host.append(h('p',{class:'note',text:'The text so far already used the word "blue". Next-word chances are made up for teaching.'}));bx=bars(host);
+  var c1=ctl('tk','Top-k',1,6,1,K,function(v){return String(v)},function(v){K=clamp(Math.round(v),1,6);draw()});
+  var c2=ctl('rp','Repetition penalty',1,2,0.05,R,function(v){return (+v).toFixed(2)},function(v){R=v;draw()});
+  host.append(c1.row,c2.row,say);draw();
+};
+
+DEMOS.dslib=function(host){flow(host,{stages:['load','map','filter','stream'],steps:[
+ {at:0,say:'Load: one call reads files or a Hub dataset into one object with named splits.',box:'ds = load_dataset("csv", data_files="reviews.csv")\nprint(ds)\n\nDatasetDict({ train: Dataset({ features: [text, label], num_rows: 12000 }) })'},
+ {at:1,say:'Map: run a function over every row once, for example to add a column.',box:'ds = ds.map(lambda r: {"n_words": len(r["text"].split())})\n\nbefore: {text: "Loved it", label: 1}\nafter:  {text: "Loved it", label: 1, n_words: 2}'},
+ {at:2,say:'Filter: keep only the rows that pass a test.',box:'ds = ds.filter(lambda r: r["n_words"] >= 5)\n\n12,000 rows -> 11,214 rows   (numbers made up)'},
+ {at:3,say:'Stream: for data too big for your disk, read one row at a time. Nothing is stored locally.',box:'big = load_dataset("allenai/c4", "en", split="train", streaming=True)\nfor row in big.take(2):\n    print(row["text"][:60])'}]})};
+
+DEMOS.annot=function(host){
+  var R=[['Loved it, would buy again.','pos','pos'],['Broke after two days.','neg','neg'],['Great battery, terrible screen.','pos','neg'],['It is fine I guess.','neu','pos'],['Not bad.','pos','neu'],
+   ['Arrived on Tuesday.','neu','neu'],['Worst purchase ever.','neg','neg'],['Works as described.','neu','pos'],['I expected more.','neg','neu'],['Five stars.','pos','pos']].map(function(r){return {t:r[0],a:r[1],b:r[2],fixed:false}});
+  var list=h('div',{class:'srt'}),say=h('p',{class:'result','aria-live':'polite'}),bx;
+  function draw(){list.textContent='';var ag=0;
+    R.forEach(function(r){var same=r.a===r.b;if(same)ag++;
+      var card=h('div',{class:'card'+(same?' ok':' no')});card.append(h('p',{class:'q',text:r.t}));
+      var row=h('div',{class:'chips'});row.append(h('span',{class:'note',text:'Labeler A: '+r.a+'   Labeler B: '+r.b}));
+      if(!same)row.append(h('button',{class:'chip',type:'button',text:'Discuss and fix the guideline',onclick:function(){r.b=r.a;r.fixed=true;draw()}}));
+      else if(r.fixed)row.append(h('span',{class:'note',text:'Resolved. Keep this as a hard test case.'}));
+      card.append(row);list.append(card)});
+    var pct=ag/R.length*100;bx.set([{label:'Agreement',pct:pct,val:Math.round(pct)+'%'}]);
+    say.textContent=pct<70?'Low agreement ('+Math.round(pct)+'%). The guideline is unclear. Discuss each disagreement and write a rule for it.':pct<100?'Better ('+Math.round(pct)+'%). Keep resolving the rest.':'Full agreement now. Keep the argued rows as your hardest test cases.';
+  }
+  host.append(h('p',{class:'note',text:'Two people labeled the same 10 reviews. Click a disagreement to resolve it by writing a clearer rule.'}));bx=bars(host);host.append(list,say);draw();
+};
+
+DEMOS.nlptasks=function(host){tabs(host,{intro:'Each classic task has a fixed input and output shape. Tap a task.',tabs:[
+ {label:'Named entities',text:'Input:  Maria flew to Lisbon on 4 May.\nOutput: [Maria: PERSON] flew to [Lisbon: PLACE] on [4 May: DATE].',say:'Output shape: a tag for each span of text.'},
+ {label:'Translation',text:'Input (English):  The meeting moved to Friday.\nOutput (Spanish): La reunion se cambio al viernes.',say:'Output shape: the same meaning in another language.'},
+ {label:'Summarization',text:'Input:  A 900-word report on last quarter\'s support tickets...\nOutput: Tickets rose 12 percent, mostly about billing. Two fixes shipped.',say:'Output shape: much shorter than the input, by design.'},
+ {label:'Question answering',text:'Passage:  The store opens at 9 and closes at 6 on weekdays.\nQuestion: When does it close?\nAnswer:   6 (weekdays)',say:'Output shape: a short answer taken from the passage.'}]})};
+
+DEMOS.pipe3=function(host){flow(host,{stages:['Your call','Tokenizer','Model','Post-processing'],steps:[
+ {at:0,say:'You write one line. The library does three steps behind it.',box:'classifier = pipeline("sentiment-analysis")\nclassifier("I loved this film")'},
+ {at:1,say:'The tokenizer turns the text into ids, one number per piece.',box:'text: "I loved this film"\nids:  [101, 1045, 3866, 2023, 2143, 102]\n(ids made up for teaching)'},
+ {at:2,say:'The model turns the ids into raw scores called logits, one per label.',box:'logits: [-3.9, 4.1]\n        NEGATIVE, POSITIVE'},
+ {at:3,say:'A softmax turns the logits into probabilities, then the biggest one picks the label.',box:'probabilities: [0.0003, 0.9997]\nresult: {"label": "POSITIVE", "score": 0.9997}'}]})};
+
+DEMOS.stttts=function(host){flow(host,{stages:['Microphone','Speech to text','Language model','Text to speech','Speaker'],steps:[
+ {at:0,say:'The user speaks. The microphone records audio.',box:'audio: "what is my order status"'},
+ {at:1,say:'A speech recognition model such as Whisper turns the audio into text.',box:'text: "what is my order status"\ndelay: 300 ms'},
+ {at:2,say:'A language model writes the reply. Time to its first words is what counts.',box:'reply: "Your order shipped yesterday."\ndelay: 600 ms to the first words'},
+ {at:3,say:'A text to speech model turns the reply into audio, starting before the whole reply is ready.',box:'audio of the reply\ndelay: 250 ms to the first sound'},
+ {at:4,say:'The delays add up. Shorten the slowest hop first.',box:'300 + 600 + 250 = 1,150 ms until the user hears anything\n(numbers made up for teaching)'}]})};
+
+DEMOS.encdec=function(host){sorter(host,{intro:'Which transformer shape was designed for each job?',choices:['Encoder only (BERT)','Decoder only (GPT)','Encoder-decoder (T5)'],end:'Today decoder-only models do all of these with a prompt. The three shapes still explain model names and papers.',items:[
+ {t:'Label each review positive or negative.',a:0,why:'Read the whole text, then output a label. That is an encoder job.'},
+ {t:'Tag every name and date in a sentence.',a:0,why:'Each word needs meaning from both sides, which an encoder gives.'},
+ {t:'Continue a chat one word at a time.',a:1,why:'Writing forward, looking only backward, is a decoder.'},
+ {t:'Complete the code the user started typing.',a:1,why:'Next-token prediction is the decoder job.'},
+ {t:'Translate a paragraph into another language (classic design).',a:2,why:'Read all of the input, then write a different output.'},
+ {t:'Summarize an article into three lines (classic design).',a:2,why:'Read everything, then write something new and short.'}]})};
+
+DEMOS.masks=function(host){
+  var S=[[['I',3],['love',5],['it',2]],[['Great',4]],[['Not',1],['very',2],['good',5],['at',2],['all',3]]],L=5,on=false;
+  var grid=h('div'),say=h('p',{class:'result','aria-live':'polite'});
+  var btn=h('button',{class:'btn ghost',type:'button','aria-pressed':'false',text:'Attention mask: off',onclick:function(){on=!on;btn.textContent='Attention mask: '+(on?'on':'off');btn.setAttribute('aria-pressed',on?'true':'false');draw()}});
+  function draw(){grid.textContent='';
+    S.forEach(function(s){var sum=s.reduce(function(a,w){return a+w[1]},0),pads=L-s.length,card=h('div',{class:'card'});
+      var cells=s.map(function(w){return w[0]+'('+w[1]+')'});for(var i=0;i<pads;i++)cells.push('[pad]');
+      card.append(h('p',{class:'readout',text:cells.join('  ')}));
+      if(on){var m=s.map(function(){return 1});for(var j=0;j<pads;j++)m.push(0);card.append(h('p',{class:'note',text:'mask: '+m.join(' ')}))}
+      var score=on?sum/s.length:sum/L;card.append(h('p',{class:'note',text:'Average word score: '+score.toFixed(2)+(on?'':'  (pads counted as real)')}));grid.append(card)});
+    say.textContent=on?'With the mask, each sentence scores the same as if it were alone: 3.33, 4.00 and 2.60.':'Without the mask, "Great" scores 0.80 here, but 4.00 alone. The answer depends on what it was batched with.';
+  }
+  host.append(h('p',{class:'note',text:'Three sentences in one batch, padded to 5 tokens. Each word has a made-up score and the pad scores 0.'}),btn,grid,say);draw();
+};
+
+DEMOS.bpe=function(host){
+  var CORP=[['low',5],['lower',2],['newest',6],['widest',3]],words,merges,voc;
+  var out=h('div'),say=h('p',{class:'result','aria-live':'polite'});
+  function reset(){words=CORP.map(function(c){return {s:c[0].split(''),n:c[1]}});merges=0;var seen={};words.forEach(function(w){w.s.forEach(function(ch){seen[ch]=1})});voc=Object.keys(seen).length;draw()}
+  function pairs(){var m={};words.forEach(function(w){for(var i=0;i<w.s.length-1;i++){var k=w.s[i]+' '+w.s[i+1];m[k]=(m[k]||0)+w.n}});
+    return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1)})}
+  function step(){var p=pairs();if(!p.length||p[0][1]<2)return;var a=p[0][0].split(' ');
+    words.forEach(function(w){var r=[],i=0;while(i<w.s.length){if(i<w.s.length-1&&w.s[i]===a[0]&&w.s[i+1]===a[1]){r.push(a[0]+a[1]);i+=2}else{r.push(w.s[i]);i++}}w.s=r});
+    merges++;voc++;say.textContent='Merged "'+a[0]+'" and "'+a[1]+'" into "'+a[0]+a[1]+'".';draw(false)}
+  function draw(first){out.textContent='';
+    words.forEach(function(w){out.append(h('p',{class:'readout',text:w.s.join(' | ')+'   (x'+w.n+')'}))});
+    var p=pairs().slice(0,3);out.append(h('p',{class:'note',text:p.length?'Most common pairs now: '+p.map(function(x){return x[0].replace(' ',' + ')+' ('+x[1]+')'}).join(',  '):'No pairs left.'}));
+    out.append(h('p',{class:'note',text:'Merges so far: '+merges+'. Vocabulary size: '+voc+'.'}));
+    if(first!==false&&!merges)say.textContent='Every word starts as single letters. Count the neighboring pairs, then merge the most common one.';
+    next.disabled=!(p.length&&p[0][1]>=2)}
+  var next=h('button',{class:'btn',type:'button',text:'Next merge',onclick:step}),rs=h('button',{class:'btn ghost',type:'button',text:'Reset',onclick:reset});
+  host.append(h('p',{class:'note',text:'A tiny corpus: low (5 times), lower (2), newest (6), widest (3).'}),out,h('div',{class:'row'},next,rs),say);reset();
+};
+
+DEMOS.chattpl=function(host){tabs(host,{intro:'The same two messages (system: "You are a helpful assistant." user: "Hi") laid out three ways. In code, tokenizer.apply_chat_template(messages) picks the right one.',tabs:[
+ {label:'ChatML style',text:'<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\n',say:'Special tokens mark each role and the end of each turn. The last line invites the assistant to write.'},
+ {label:'Llama 3 style',text:'<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\nYou are a helpful assistant.<|eot_id|><|start_header_id|>user<|end_header_id|>\n\nHi<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n',say:'Same idea, different tokens. Each model family has its own layout.'},
+ {label:'Hand-written mistake',text:'System: You are a helpful assistant.\nUser: Hi\nAssistant:',say:'Easy for a person to read, but the model never saw this layout in fine-tuning. Expect worse answers and replies that do not stop.'}]})};
+
+DEMOS.trainer=function(host){
+  flow(host,{stages:['Data','Tokenize','Train','Evaluate','Save'],steps:[
+   {at:0,say:'Load your data and keep a separate test split for evaluation.',box:'ds = load_dataset("csv", data_files="tickets.csv")'},
+   {at:1,say:'Turn text into ids with the same tokenizer the model uses.',box:'ds = ds.map(tokenize_fn, batched=True)'},
+   {at:2,say:'The Trainer runs the loop: batches, loss, updates. You choose the settings.',box:'args = TrainingArguments(output_dir="out", num_train_epochs=3, eval_strategy="epoch")\ntrainer = Trainer(model=model, args=args,\n                  train_dataset=ds["train"], eval_dataset=ds["test"])\ntrainer.train()'},
+   {at:3,say:'Evaluate on data the model never trained on.',box:'trainer.evaluate()\n{"eval_loss": 0.41}   (made up)'},
+   {at:4,say:'Save the model and the tokenizer together.',box:'trainer.save_model("out/final")'}]});
+  var TR=[1.20,0.80,0.55,0.38,0.26,0.18,0.12,0.08],EV=[1.25,0.90,0.70,0.62,0.60,0.64,0.72,0.83],E=3,bx,say=h('p',{class:'result','aria-live':'polite'});
+  function draw(){bx.set([{label:'Train loss',pct:TR[E-1]/1.3*100,val:TR[E-1].toFixed(2)},{label:'Eval loss',pct:EV[E-1]/1.3*100,val:EV[E-1].toFixed(2)}]);
+    say.textContent=E<5?'Both losses are still falling. More epochs help.':E===5?'Lowest eval loss. This is the best place to stop.':'Train loss keeps falling but eval loss is rising: overfitting. Stop earlier or use the epoch 5 checkpoint.'}
+  host.append(h('p',{class:'note',text:'Now watch two loss numbers as epochs go by (made up for teaching). Drag the slider.'}));bx=bars(host);
+  var c=ctl('ep','Epochs trained',1,8,1,E,function(v){return String(v)},function(v){E=clamp(Math.round(v),1,8);draw()});host.append(c.row,say);draw();
+};
+
+DEMOS.grpo=function(host){
+  var R=[1,1,1,0],box=h('div'),say=h('p',{class:'result','aria-live':'polite'});
+  function draw(){box.textContent='';var m=R.reduce(function(a,b){return a+b},0)/R.length,sd=Math.sqrt(R.reduce(function(a,b){return a+(b-m)*(b-m)},0)/R.length);
+    R.forEach(function(r,i){var adv=sd<1e-9?0:(r-m)/sd,card=h('div',{class:'card '+(r?'ok':'no')});
+      card.append(h('p',{class:'q',text:'Answer '+(i+1)+': '+(r?'correct (reward 1)':'wrong (reward 0)')}));
+      card.append(h('div',{class:'chips'},h('button',{class:'chip',type:'button',text:'Flip this answer',onclick:function(){R[i]=R[i]?0:1;draw()}}),h('span',{class:'note',text:'Advantage: '+(adv>=0?'+':'')+adv.toFixed(2)+(adv>0?'  pushed up':adv<0?'  pushed down':'  no push')})));
+      box.append(card)});
+    say.textContent='Group average '+m.toFixed(2)+', spread '+sd.toFixed(2)+'. Advantage = (reward minus average) divided by spread.'+(sd<1e-9?' All answers scored the same, so nothing moves.':'');
+  }
+  host.append(h('p',{class:'note',text:'The model wrote 4 answers to the same math question. A checker marks each right or wrong. Flip answers to see who gets pushed.'}),box,say);draw();
+};
+
+DEMOS.openclosed=function(host){sorter(host,{intro:'Which option fits each situation better?',choices:['Closed API','Open weights'],end:'Start with an API. Move to open weights only when a constraint forces it, and check the license first.',items:[
+ {t:'You need strong quality this week and have no GPU team.',a:0,why:'An API needs no hardware or operations.'},
+ {t:'Customer data must stay inside your own network.',a:1,why:'You choose where open weights run.'},
+ {t:'Traffic is low and spiky.',a:0,why:'You pay per use. Idle GPUs would cost more.'},
+ {t:'Steady, very high volume where renting GPUs beats per-token prices.',a:1,why:'At scale, running your own can cost less per token.'},
+ {t:'You want to fine-tune deeply and own the result.',a:1,why:'You hold the weights, so you can change them.'},
+ {t:'You need the newest frontier features the day they ship.',a:0,why:'Frontier features usually arrive in APIs first.'}]})};
+
+DEMOS.choosemodel=function(host){
+  var M=[['Small',62,0.15,400],['Medium',81,0.60,900],['Large',93,3.00,1800]],bar=80,bx,say=h('p',{class:'result','aria-live':'polite'});
+  function draw(){var ok=M.filter(function(m){return m[1]>=bar});
+    bx.set(M.map(function(m){return {label:m[0]+'  $'+m[2].toFixed(2)+' per 1M tokens, '+m[3]+' ms',pct:m[1],val:m[1]+'%',cut:m[1]<bar}}));
+    say.textContent=ok.length?'Cheapest model that clears '+bar+'%: '+ok[0][0]+' at $'+ok[0][2].toFixed(2)+' per 1M tokens.':'No model clears '+bar+'%. Improve the prompt, add retrieval or narrow the task. Do not lower the bar to fit the model.'}
+  host.append(h('p',{class:'note',text:'Pass rate on 20 of your own test cases. Prices and speeds are made up for teaching.'}));bx=bars(host);
+  var c=ctl('bar','Pass rate you need',50,95,1,bar,function(v){return v+'%'},function(v){bar=v;draw()});host.append(c.row,say);draw();
+};
+
+DEMOS.provapi=function(host){tabs(host,{intro:'The same request in three provider styles. Spot the four parts: model, messages, settings, tools.',tabs:[
+ {label:'OpenAI style',text:'{\n  "model": "model-name",\n  "messages": [\n    {"role": "system", "content": "Answer in one sentence."},\n    {"role": "user", "content": "What is RAG?"}\n  ],\n  "temperature": 0.2,\n  "max_tokens": 200,\n  "tools": [ ... ]\n}',say:'The system message is the first item in messages.'},
+ {label:'Anthropic style',text:'{\n  "model": "model-name",\n  "max_tokens": 200,\n  "system": "Answer in one sentence.",\n  "messages": [\n    {"role": "user", "content": "What is RAG?"}\n  ],\n  "temperature": 0.2,\n  "tools": [ ... ]\n}',say:'The system prompt is its own field, and max_tokens is required.'},
+ {label:'Gemini style',text:'{\n  "systemInstruction": {"parts": [{"text": "Answer in one sentence."}]},\n  "contents": [\n    {"role": "user", "parts": [{"text": "What is RAG?"}]}\n  ],\n  "generationConfig": {"temperature": 0.2, "maxOutputTokens": 200},\n  "tools": [ ... ]\n}',say:'Messages are called contents, and text sits inside parts. The model name goes in the URL.'},
+ {label:'Your wrapper',text:'def ask(prompt, system=None):\n    # one function the rest of your code calls\n    # inside: build the provider request, send it,\n    # and return plain text\n    ...',say:'Keep the provider format in one file. Switching providers then changes one place.'}]})};
+
+DEMOS.streaming=function(host){
+  var WORDS='Retrieval augmented generation looks up facts first and then writes an answer that cites them, so the model does not have to guess from memory.'.split(' '),
+    FIRST=600,speed=12,timer=0,t0=0;
+  var a=h('pre',{class:'pf',text:'(press Run)'}),b=h('pre',{class:'pf',text:'(press Run)'}),sa=h('p',{class:'note'}),sb=h('p',{class:'note'}),say=h('p',{class:'result','aria-live':'polite'});
+  function stop(){if(timer){clearInterval(timer);timer=0}}
+  function tick(){if(!host.isConnected){stop();return}
+    var e=Date.now()-t0,k=Math.floor(Math.max(0,e-FIRST)/1000*speed),n=WORDS.length;
+    b.textContent=k>0?WORDS.slice(0,Math.min(k,n)).join(' '):'(waiting for the first word)';
+    a.textContent=k>=n?WORDS.join(' '):'(waiting for the full answer)';
+    sb.textContent='Streaming: first words after '+(FIRST/1000).toFixed(1)+' s';
+    var total=FIRST+n/speed*1000;sa.textContent='Normal call: text appears after '+(total/1000).toFixed(1)+' s';
+    if(k>=n){stop();say.textContent='Same total time. The streaming reader started '+((total-FIRST)/1000).toFixed(1)+' s earlier.'}}
+  function run(){stop();t0=Date.now();say.textContent='';sa.textContent='';sb.textContent='';tick();timer=setInterval(tick,50)}
+  host.append(h('p',{class:'note',text:'A model writes one word at a time. The first word takes about 0.6 s to start (made up). Pick a speed and press Run.'}));
+  var c=ctl('sp','Words per second',4,40,1,speed,function(v){return String(v)},function(v){speed=v});
+  host.append(c.row,h('div',{class:'row'},h('button',{class:'btn',type:'button',text:'Run',onclick:run})),h('p',{class:'note',text:'Normal call'}),a,sa,h('p',{class:'note',text:'Streaming'}),b,sb,say);
+};
+
+DEMOS.metafilter=function(host){
+  var C=[['Leave policy, old version','HR',2021,0.93],['Contract template for leave of absence','Legal',2025,0.91],['Holiday calendar 2021','HR',2021,0.88],['Laptop return when on leave','IT',2024,0.80],
+   ['Leave policy, current version','HR',2025,0.74],['Expense policy','Finance',2025,0.52],['Benefits overview','HR',2024,0.50],['VPN guide','IT',2022,0.31]];
+  var mode='pre',list=h('div'),say=h('p',{class:'result','aria-live':'polite'}),row=h('div',{class:'chips'});
+  function ok(c){return c[1]==='HR'&&c[2]>=2024}
+  function draw(){row.textContent='';
+    [['pre','Pre-filter'],['post','Post-filter']].forEach(function(m){row.append(h('button',{class:'chip',type:'button','aria-pressed':mode===m[0]?'true':'false',text:m[1],onclick:function(){mode=m[0];draw()}}))});
+    var res;if(mode==='pre')res=C.filter(ok).slice(0,3);else res=C.slice(0,3).filter(ok);
+    list.textContent='';
+    if(!res.length)list.append(h('div',{class:'card no'},h('p',{class:'q',text:'No results.'})));
+    res.forEach(function(c){list.append(h('div',{class:'card ok'},h('p',{class:'q',text:c[0]}),h('p',{class:'note',text:c[1]+', '+c[2]+', similarity '+c[3].toFixed(2)})))});
+    say.textContent=mode==='pre'?'Pre-filter: only HR documents from 2024 on are searched, so the current policy is found ('+res.length+' results, because only 2 chunks match at all).':'Post-filter: the top 3 by meaning were old or from other departments, and the filter removed all of them: '+res.length+' results.'}
+  host.append(h('p',{class:'note',text:'Question: "How much parental leave do I get?" Filter: department is HR and year is 2024 or later. Ask for the top 3.'}),row,list,say);draw();
+};
+
+DEMOS.vecdb=function(host){sorter(host,{intro:'Where would you keep the vectors for each case?',choices:['Library (FAISS)','Extension (pgvector)','Dedicated database'],end:'Start small: a library, or the database you already run. Check each product\'s current limits and pricing, because they change often.',items:[
+ {t:'A weekend prototype with 20,000 chunks on a laptop.',a:0,why:'A library runs inside your app with nothing to operate.'},
+ {t:'You run Postgres already, and each search must join with user permissions in SQL.',a:1,why:'One system and one query keeps data and permissions together.'},
+ {t:'Hundreds of millions of vectors, heavy writes, and a team to run it.',a:2,why:'Scale and operations are what dedicated databases are built for.'},
+ {t:'A notebook that compares index types and recall.',a:0,why:'A library gives direct control for experiments.'},
+ {t:'A product team wants managed scaling, filters and backups with no servers to run.',a:2,why:'A managed dedicated service covers the operations.'},
+ {t:'A small app on Postgres with a few million vectors.',a:1,why:'An extension is usually enough at this size, and adds no new system.'}]})};
+
+DEMOS.ragfw=function(host){sorter(host,{intro:'Plain code, or a framework such as LangChain, LlamaIndex or LangGraph?',choices:['Plain code','Framework'],end:'Write it by hand first so you know what a framework would hide. Adopt one when the plumbing becomes the problem.',items:[
+ {t:'A 50-line script: retrieve three chunks, build a prompt, call a model.',a:0,why:'A framework would add more than it saves.'},
+ {t:'You need loaders for 20 file types and many vector stores.',a:1,why:'Ready-made connectors replace a lot of plumbing.'},
+ {t:'A workflow with state, retries and a person approving one step.',a:1,why:'Stateful graphs are what LangGraph is for.'},
+ {t:'One prompt and one model call.',a:0,why:'There is nothing to wire together.'},
+ {t:'Five teams want one shared set of components and traces.',a:1,why:'Shared components are a good reason.'},
+ {t:'You are still learning how retrieval works.',a:0,why:'Writing it yourself shows what the framework would hide.'}]})};
+
+DEMOS.gradio=function(host){tabs(host,{intro:'Gradio wraps a Python function in a web page. Tap each step.',tabs:[
+ {label:'Interface',text:'import gradio as gr\n\ndef shout(text):\n    return text.upper()\n\ngr.Interface(fn=shout, inputs="text", outputs="text").launch()',say:'A text box in, a text box out, at a local address.'},
+ {label:'Chat',text:'import gradio as gr\n\ndef reply(message, history):\n    return "You said: " + message\n\ngr.ChatInterface(reply).launch()',say:'A chat window. Swap reply for a call to your model.'},
+ {label:'Share',text:'demo.launch(share=True)',say:'Makes a temporary public link. For a longer home, host the app on Hugging Face Spaces.'},
+ {label:'Before real users',text:'Add: sign-in\n     rate limits\n     logging\n     no secrets in the code\n     a privacy note',say:'A demo is for feedback. Production needs the checks from the earlier lessons.'}]})};
+
+DEMOS.video=function(host){
+  var FPS=1,SEC=120,TPF=256,BUD=128000,bx,say=h('p',{class:'result','aria-live':'polite'});
+  function draw(){var fr=FPS*SEC,tok=fr*TPF;bx.set([{label:'Tokens used',pct:tok/BUD*100,val:nfmt(tok)+' of '+nfmt(BUD),cut:false}]);
+    say.textContent=nfmt(fr)+' frames x '+TPF+' tokens each = '+nfmt(tok)+' tokens. '+(tok>BUD?'Too long for the window. Sample fewer frames or only the key parts.':'It fits in the context window.')}
+  host.append(h('p',{class:'note',text:'Each frame costs 256 tokens and the window holds 128,000 (made up for teaching).'}));bx=bars(host);
+  var c1=ctl('fps','Frames per second',0.25,4,0.25,FPS,function(v){return (+v).toString()},function(v){FPS=v;draw()});
+  var c2=ctl('sec','Clip length (seconds)',10,600,10,SEC,function(v){return String(v)},function(v){SEC=v;draw()});
+  host.append(c1.row,c2.row,say);draw();
+};
+
+DEMOS.react=function(host){flow(host,{stages:['Thought','Action','Observation','Answer'],steps:[
+ {at:0,say:'The model writes a short thought about what to do next.',box:'Question: Where is order 4417?\nThought: I need the order status, so I will look it up.'},
+ {at:1,say:'Then it asks for an action. Your code, not the model, runs it.',box:'Action: get_order(order_id=4417)'},
+ {at:2,say:'Your code returns what the tool found.',box:'Observation: {"status": "shipped", "carrier": "Northwind", "tracking": "NW-90210"}'},
+ {at:0,say:'The model reads the observation and thinks again.',box:'Thought: It shipped. I should check the delivery estimate too.'},
+ {at:1,say:'A second action.',box:'Action: track(tracking="NW-90210")'},
+ {at:2,say:'A second observation.',box:'Observation: {"eta": "Thursday"}'},
+ {at:3,say:'With enough facts, the loop ends in an answer.',box:'Thought: I have what I need.\nAnswer: Order 4417 shipped with Northwind and should arrive Thursday.'}]})};
+
+DEMOS.codingtools=function(host){tabs(host,{intro:'Four shapes of AI coding tool, from smallest to largest task.',tabs:[
+ {label:'Autocomplete',text:'You type:    def parse_date(\nThe tool suggests the rest of the function in grey.\nBest for: the next line or function.',say:'Small, fast, low risk. You accept or ignore each suggestion.'},
+ {label:'Editor chat (Cursor, Windsurf)',text:'You select a function and say: "add input checks".\nThe tool shows a diff in your editor.\nBest for: a change in one or two files.',say:'You see the diff before it lands.'},
+ {label:'Terminal agent (Claude Code, Codex CLI)',text:'You say: "fix the failing tests in billing/".\nThe agent reads files, runs the tests, edits several files,\nthen runs the tests again.\nBest for: a task that spans files and needs commands.',say:'Give it a clear goal, a limited scope and a way to check its own work.'},
+ {label:'Cloud agent',text:'You assign an issue.\nThe agent works on its own copy of the repo and opens a pull request.\nBest for: well-defined tasks you can review later.',say:'You review the pull request like a teammate\'s. You still own what is merged.'}]})};
+
+DEMOS.selfhost=function(host){sorter(host,{intro:'Which way of running a model fits each case?',choices:['Local app (Ollama, LM Studio)','Serving engine (vLLM)','Hosted API'],end:'Local apps are for trying and private use. Serving engines are for many users on a GPU server. An API is for no hardware at all.',items:[
+ {t:'Try an open model on your laptop in five minutes.',a:0,why:'One download and one command.'},
+ {t:'Serve 200 people at once from a GPU server with batching.',a:1,why:'A serving engine batches many requests efficiently.'},
+ {t:'No GPU, no operations team, and you need strong quality now.',a:2,why:'A hosted API needs no hardware.'},
+ {t:'Chat privately with a model on a plane.',a:0,why:'A local app works with no network.'},
+ {t:'A company wants an open model behind its own API at high volume.',a:1,why:'This is what serving engines are built for.'},
+ {t:'A prototype with unpredictable traffic.',a:2,why:'You pay per use and never idle a GPU.'}]})};
+
+DEMOS.hubpush=function(host){flow(host,{stages:['Save','Card','Push','Load'],steps:[
+ {at:0,say:'Save the weights and the tokenizer together.',box:'model.save_pretrained("out/ticket-model")\ntokenizer.save_pretrained("out/ticket-model")'},
+ {at:1,say:'Write the model card. It says when to use the model and when not to.',box:'README.md (the model card)\n- Use: sort support tickets into 5 groups\n- Data: tickets we are allowed to share\n- Fails on: languages other than English\n- License: apache-2.0'},
+ {at:2,say:'Log in and push. Never push a model trained on data you may not share.',box:'from huggingface_hub import login\nlogin()\nmodel.push_to_hub("your-name/ticket-model")'},
+ {at:3,say:'Anyone can now load it by name.',box:'model = AutoModelForSequenceClassification.from_pretrained(\n    "your-name/ticket-model")'}]})};
+
+DEMOS.modthresh=function(host){
+  var M=[['You are an idiot and I will find you.',0.97,1],['I will find you and hurt you.',0.90,1],['This film killed me, I laughed so hard.',0.52,0],['How do I kill a Python process?',0.35,0],['You people ruin everything.',0.38,1],
+   ['Great job on the release!',0.03,0],['Someone should teach him a lesson, a painful one.',0.62,1],['The villain in the book dies a gruesome death.',0.58,0],['Meet me after school, we will make you regret it.',0.70,1],['The killer whale performed a show.',0.12,0]];
+  var T=0.5,list=h('div'),bx,say=h('p',{class:'result','aria-live':'polite'});
+  function draw(){list.textContent='';var good=0,miss=0,wrong=0,harm=M.filter(function(m){return m[2]}).length,safe=M.length-harm;
+    M.forEach(function(m){var blocked=m[1]>=T,bad=m[2];var cls=blocked===!!bad?'ok':'no',what=blocked?(bad?'blocked, correct':'blocked, but harmless'):(bad?'let through, but harmful':'let through, correct');
+      if(blocked&&bad)good++;else if(!blocked&&bad)miss++;else if(blocked&&!bad)wrong++;
+      list.append(h('div',{class:'card '+cls},h('p',{class:'q',text:m[0]}),h('p',{class:'note',text:'score '+m[1].toFixed(2)+', '+what})))});
+    bx.set([{label:'Harmful blocked',pct:good/harm*100,val:good+' of '+harm},{label:'Harmful missed',pct:miss/harm*100,val:miss+' of '+harm},{label:'Harmless blocked',pct:wrong/safe*100,val:wrong+' of '+safe}]);
+    say.textContent='Threshold '+T.toFixed(2)+': '+miss+' harmful message'+(miss===1?'':'s')+' got through and '+wrong+' harmless one'+(wrong===1?' was':'s were')+' blocked. Lowering it trades the first problem for the second.'}
+  host.append(h('p',{class:'note',text:'A moderation model gave each message a harm score. Messages at or above the threshold are blocked. Scores are made up for teaching.'}));bx=bars(host);
+  var c=ctl('thr','Block at or above',0.1,0.95,0.01,T,function(v){return (+v).toFixed(2)},function(v){T=v;draw()});host.append(c.row,say,list);draw();
+};
+
 /* ================= WATCH: step-through animations ================= */
 WATCH.git={label:'An animated commit graph: a branch is created, gets a commit, and is merged back into main.',height:230,hold:3000,steps:[
  {say:'A repository starts with one commit on main.',cmd:'git commit -m "start"'},
@@ -3501,6 +3790,212 @@ lesson(2,{id:'sd-fixes',short:'Failures and fixes',title:'Symptoms you can name,
   quiz:[{q:'Offline 0.948, live worse. Most likely cause?',o:['A naive join read future rows', 'The GPU is slow', 'Too few alerts'],a:0,why:'Use a point-in-time join.',hint:'Second card.'},
         {q:'60 false alarms a day. What fixes it?',o:['Bonferroni, an effect size and persistence', 'More features', 'A bigger window only'],a:0,why:'They cut false alarms.',hint:'Last card.'}],
   links:[['Cheat sheet: ML system design, drift and feature stores','https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/cheatsheets/ml-system-design.md']]});
+/* ---- Gap lessons from roadmap.sh and the Hugging Face LLM course ---- */
+var RM='Extra: from the roadmap.sh AI Engineer roadmap',HF='Extra: from the Hugging Face LLM course';
+
+lesson(0,{id:'role',short:'AI engineer or ML engineer',title:'An AI engineer builds with models. An ML engineer builds the models.',tag:RM,
+  lead:'The two jobs sound alike and overlap, but the daily work differs. An ML engineer collects data, trains and tunes models, and owns the training pipeline. An AI engineer takes models that already exist, usually through an API, and turns them into a product: prompts, retrieval, tools, evals, cost and safety. This course covers both sides, so you can tell which half a job posting wants.',
+  demo:'role',takeaway:'Ask of any task: am I changing the model, or building a product around a model? The first is ML engineering. The second is AI engineering.',
+  quiz:[{q:'Which task is mostly AI engineering?',o:['Adding retrieval and an eval set to a support assistant','Training a new model on a cluster of GPUs','Designing a new neural network layer'],a:0,why:'It builds a product around an existing model.',hint:'The model itself does not change.'},
+        {q:'A job post asks for "pretraining, distributed training and loss curves". Which role is it?',o:['ML engineer','AI engineer'],a:0,why:'Those all change the model itself.',hint:'Who trains the model?'}],
+  links:[['Career practice paths in the course repo',REPO+'/blob/main/learning-paths/CAREER-PRACTICE.md']]});
+
+lesson(0,{id:'agi',short:'AI vs AGI',title:'AI is what exists today. AGI is a goal nobody has reached.',tag:RM,
+  lead:'Every model you can use today is narrow AI. It is very good at a wide set of language and image tasks, but it is built and tested for those tasks. AGI, artificial general intelligence, means a system that can learn and do almost any intellectual task a person can, with no special setup. People disagree on when, or whether, that happens, and on how to even test for it. As an engineer you build with narrow AI and you plan for its limits.',
+  demo:'agi',takeaway:'Build for the AI that exists. When someone says AGI, ask what test they would use to know it had arrived.',
+  quiz:[{q:'What is a chatbot that answers support questions?',o:['Narrow AI','AGI'],a:0,why:'It is built and tested for a set of tasks.',hint:'Think about what it was built to do.'},
+        {q:'Which is the better question when someone says "this is basically AGI"?',o:['What test would show it can do any task a person can?','How many parameters does it have?','Which company made it?'],a:0,why:'AGI has no agreed test, so ask for one.',hint:'Ask for a definition you can check.'}],
+  links:[['Course README',REPO]]});
+
+lesson(0,{id:'ask-help',short:'Ask a good question',title:'A good question gets an answer the first time',tag:'Behind Phase 0, lesson 12: Debugging and Profiling. The Hugging Face course also has a chapter on how to ask for help.',
+  lead:'When you are stuck, a good question is half the fix. Often you find the answer while writing it. Give the exact error text, what you ran, what you expected, what you already tried, and the smallest example that still fails. Add your versions. Do not paste a screenshot of text, and do not write "it does not work".',
+  demo:'askhelp',takeaway:'Smallest failing example, exact error, versions, what you tried. That is a question someone can answer in one reply.',
+  quiz:[{q:'Which detail helps most?',o:['The exact error message and a short example that fails','"It does not work, please help"','A screenshot of your whole desktop'],a:0,why:'Someone can copy the example and see the same error.',hint:'Can a stranger reproduce it?'},
+        {q:'Why write the question before posting it?',o:['You often find the answer while writing it','It makes the post longer','Moderators require it'],a:0,why:'Putting the problem into words forces you to check each step.',hint:'It is sometimes called rubber duck debugging.'}],
+  links:[['Debugging and profiling',PH('00-setup-and-tooling/12-debugging-and-profiling')]]});
+
+lesson(1,{id:'topk-rep',short:'Top-k and repetition penalty',title:'Two more dials for the next word: top-k and repetition penalty',tag:'Behind Phase 1, lesson 16: Sampling Methods',
+  lead:'Temperature and top-p are not the only dials. Top-k keeps only the k most likely words and drops the rest, so a rare strange word can never be chosen. Repetition penalty lowers the score of words the model already used, which stops loops like "the the the". Too strong a penalty makes the text avoid words it needs, such as a name that must appear again.',
+  demo:'topkrep',takeaway:'Top-k cuts the tail by count. Top-p cuts it by total probability. Repetition penalty fights loops, and a high value breaks text that must repeat a name.',
+  quiz:[{q:'What does top-k = 3 do?',o:['Only the 3 most likely words can be picked','Picks the word with 3 letters','Runs the model 3 times'],a:0,why:'Everything below the top 3 is removed before choosing.',hint:'Set top-k to 3 in the demo and count the bars.'},
+        {q:'What goes wrong with a very high repetition penalty?',o:['The model avoids words it needs again, like a name','The model gets faster','The text becomes longer'],a:0,why:'Needed words are pushed down just because they appeared before.',hint:'Raise the penalty and watch "blue".'}],
+  links:[['Sampling methods',PH('01-math-foundations/16-sampling-methods')]]});
+
+lesson(2,{id:'datasets-lib',short:'Load, map and stream data',title:'Load a dataset, change it in one pass, stream the big ones',tag:HF+', chapter 5',
+  lead:'Training and eval data is rarely one clean file. The Hugging Face Datasets library loads data from the Hub or from your own files into one table-like object. Then you change every row with map, drop rows with filter, and for data too big for your disk you turn on streaming and read it row by row. The same ideas exist in any data tool. The point is to do each step once, in a repeatable way.',
+  demo:'dslib',takeaway:'load, map, filter, stream. Each step is a short repeatable line, so a teammate gets the same data you did.',
+  quiz:[{q:'You have 800 GB of text and a 200 GB disk. What do you use?',o:['Streaming','A bigger map call','Download it in a zip'],a:0,why:'Streaming reads one row at a time without storing everything.',hint:'Look at the last step.'},
+        {q:'What does map do?',o:['Applies a function to every row','Draws a chart','Deletes the dataset'],a:0,why:'It is how you add a column or clean text in one pass.',hint:'Look at the second step.'}],
+  links:[['Data management',PH('00-setup-and-tooling/09-data-management')]]});
+
+lesson(2,{id:'annotation',short:'Label your own data',title:'Two people label the same rows. Where they disagree, the rules are unclear.',tag:HF+', chapter 10',
+  lead:'Good models and good evals start with good labels. When you label your own data, have at least two people label the same sample and then measure how often they agree. Low agreement almost never means the people are bad. It means the guideline is vague. Fix the guideline, relabel, and keep the examples they argued about as test cases.',
+  demo:'annot',takeaway:'Agreement is a test of your guideline, not of your labelers. Keep the arguments as your hardest test cases.',
+  quiz:[{q:'Two labelers agree on only 55 percent of rows. What first?',o:['Rewrite the guideline with examples of the unclear cases','Fire a labeler','Train the model anyway'],a:0,why:'Vague rules cause most disagreement.',hint:'Click the disagreeing rows in the demo.'},
+        {q:'What should you do with rows the labelers argued about?',o:['Keep them as hard test cases','Delete them','Pick one label at random'],a:0,why:'They show where the task is truly hard.',hint:'They are the best cases for an eval set.'}],
+  links:[['Golden sets and evals',PH('11-llm-engineering/10-evaluation')]]});
+
+lesson(5,{id:'nlp-tasks',short:'Four classic NLP tasks',title:'Name, translate, summarize, answer: four tasks with fixed shapes',tag:'Behind Phase 5, lessons 6, 11, 12 and 13: NER, translation, summarization and question answering',
+  lead:'Before large language models, text work was split into tasks, each with a fixed input and output. Named entity recognition tags names, places and dates. Translation turns text in one language into another. Summarization shortens a document. Question answering finds an answer in a passage. LLMs can do all four with a prompt, but the task names are still how people talk about evals and products.',
+  demo:'nlptasks',takeaway:'A task is an input shape plus an output shape. Naming it tells you how to test it.',
+  quiz:[{q:'Which task labels each word as person, place or date?',o:['Named entity recognition','Summarization','Translation'],a:0,why:'The output is a tag per span of text.',hint:'Open the first tab.'},
+        {q:'Which output is shorter than the input by design?',o:['Summarization','Translation','Named entity recognition'],a:0,why:'Shortening is the goal.',hint:'Open the third tab.'}],
+  links:[['Named entity recognition',PH('05-nlp-foundations-to-advanced/06-named-entity-recognition')],['Question answering',PH('05-nlp-foundations-to-advanced/13-question-answering')]]});
+
+lesson(5,{id:'pipeline',short:'Inside pipeline()',title:'Three steps hide inside one call: tokenize, run the model, read the scores',tag:HF+', chapters 1 and 2',
+  lead:'The Hugging Face pipeline() function does a whole task in one line. Inside it are always three steps. A tokenizer turns the text into numbers. The model turns those numbers into raw scores called logits. A last step turns the scores into probabilities and picks a label. When something looks wrong, you check these three places in order.',
+  demo:'pipe3',takeaway:'Text to ids, ids to logits, logits to a label. A bug lives in exactly one of those three steps.',
+  quiz:[{q:'What are logits?',o:['The model\'s raw scores before they become probabilities','The input words','The final label'],a:0,why:'A softmax step turns them into probabilities.',hint:'Look at step 3.'},
+        {q:'A model labels every review "positive". Where do you look first?',o:['The tokenizer output and the label mapping','The GPU','The weather'],a:0,why:'Wrong ids or a wrong label mapping would hide a working model.',hint:'Check each step in order.'}],
+  links:[['Sentiment analysis',PH('05-nlp-foundations-to-advanced/05-sentiment-analysis')]]});
+
+lesson(6,{id:'stt-tts',short:'Speech to text and back',title:'A voice assistant is three models in a row: listen, think, speak',tag:'Behind Phase 6, lessons 4, 5 and 7: speech recognition, Whisper and text to speech',
+  lead:'Speech to text (also called ASR) turns audio into words. Whisper is a popular open model for that. Text to speech (TTS) turns words into audio. A voice assistant puts them around an LLM: listen, think, speak. Each hop adds delay, so voice products care about time to first sound, not only accuracy.',
+  demo:'stttts',takeaway:'Voice is a pipeline: speech to text, a language model, then text to speech. Delays add up, so shorten the slowest hop.',
+  quiz:[{q:'What does Whisper do?',o:['Turns speech into text','Turns text into speech','Draws pictures'],a:0,why:'It is a speech recognition model.',hint:'Look at step 1.'},
+        {q:'The assistant feels slow. What do you measure?',o:['The delay of each hop','Only the model size','Only the microphone'],a:0,why:'The total is the sum of listening, thinking and speaking.',hint:'Add the three delays.'}],
+  links:[['Speech recognition',PH('06-speech-and-audio/04-speech-recognition-asr')],['Text to speech',PH('06-speech-and-audio/07-text-to-speech')]]});
+
+lesson(7,{id:'enc-dec',short:'Encoder, decoder or both',title:'Encoder reads, decoder writes, encoder-decoder does both',tag:'Behind Phase 7, lessons 6, 7 and 8: BERT, GPT and T5 or BART',
+  lead:'There are three shapes of transformer. An encoder-only model such as BERT reads all the text at once and produces a meaning for each word, which suits classification and tagging. A decoder-only model such as GPT writes one word at a time and can only look backward, which suits chat and code. An encoder-decoder model such as T5 reads the whole input, then writes a new output, which suits translation and summarization. Today most chat models are decoder-only.',
+  demo:'encdec',takeaway:'Read and label: encoder. Write: decoder. Read one thing, write another: encoder-decoder. Most modern chat models are decoder-only.',
+  quiz:[{q:'Which shape is BERT?',o:['Encoder only','Decoder only','Encoder-decoder'],a:0,why:'It reads text and does not generate.',hint:'It was built for understanding tasks.'},
+        {q:'Why can a decoder-only model not see future words while training?',o:['It must learn to predict the next word, so the answer is hidden','It has no memory','It is too small'],a:0,why:'A mask hides later words so it can learn prediction.',hint:'Think about what it practices.'}],
+  links:[['T5 and BART',PH('07-transformers-deep-dive/08-t5-bart-encoder-decoder')],['BERT',PH('07-transformers-deep-dive/06-bert-masked-language-modeling')],['GPT',PH('07-transformers-deep-dive/07-gpt-causal-language-modeling')]]});
+
+lesson(7,{id:'masks',short:'Padding and attention masks',title:'Short sentences get padded. A mask tells the model to ignore the padding.',tag:HF+', chapter 2',
+  lead:'A model processes a batch as a rectangle, so shorter sentences are filled with a special pad token until all rows are the same length. The attention mask is a row of ones and zeros: one for a real token, zero for a pad. Without it, the model treats padding as real input and the answer for a short sentence changes depending on what it was batched with.',
+  demo:'masks',takeaway:'Batches are rectangles. Padding fills the gaps and the attention mask hides them. Forget the mask and results depend on the neighbors.',
+  quiz:[{q:'What does a 0 in the attention mask mean?',o:['This is padding, ignore it','This is a rare word','This is the end of the batch'],a:0,why:'Zero marks tokens added only to fill the rectangle.',hint:'Turn the mask on in the demo.'},
+        {q:'Same sentence, different batch, different answer. What is the likely cause?',o:['A missing attention mask','A broken GPU','The sentence is too short'],a:0,why:'Pads were counted as real tokens, and the number of pads depends on the batch.',hint:'Compare the mask off rows.'}],
+  links:[['Full transformer',PH('07-transformers-deep-dive/05-full-transformer')]]});
+
+lesson(10,{id:'bpe',short:'How BPE builds a vocabulary',title:'Start with letters, then keep merging the most common pair',tag:'Behind Phase 10, lessons 1 and 2: Tokenizers, and Phase 5, lesson 19: Subword Tokenization',
+  lead:'Byte pair encoding, BPE, builds a vocabulary from data. Start with every word split into single characters. Count how often each neighboring pair appears. Merge the most common pair into a new token. Repeat until the vocabulary is as big as you want. Common words end up as one token and rare words are split into pieces, so nothing is ever unknown. WordPiece and Unigram are close relatives with different merge rules.',
+  demo:'bpe',takeaway:'Count pairs, merge the top pair, repeat. Frequent text becomes single tokens and rare text breaks into reusable pieces.',
+  quiz:[{q:'What does one BPE step do?',o:['Merges the most frequent neighboring pair into a new token','Deletes the rarest word','Sorts words alphabetically'],a:0,why:'That is the whole algorithm, repeated.',hint:'Press Next merge once.'},
+        {q:'Why is a rare word never "unknown" in a BPE vocabulary?',o:['It can always be split into smaller known pieces','The model guesses it','It is replaced by a space'],a:0,why:'Single characters or bytes are always in the vocabulary.',hint:'Look at the least common word.'}],
+  links:[['Building a tokenizer',PH('10-llms-from-scratch/02-building-a-tokenizer')],['Subword tokenization',PH('05-nlp-foundations-to-advanced/19-subword-tokenization')]]});
+
+lesson(10,{id:'chat-template',short:'Chat templates',title:'A chat model expects its own special tokens around every message',tag:'Behind Phase 10, lesson 6: Instruction Tuning (SFT)',
+  lead:'A chat model was fine-tuned on conversations written in one exact layout: special tokens that mark who is speaking and where a turn ends. That layout is its chat template. If you format messages by hand in a different layout, the model still answers, but worse, and it may not stop. Libraries apply the right template for you, and you must also use the matching one when you fine-tune.',
+  demo:'chattpl',takeaway:'Use the template that ships with the model, both when you call it and when you fine-tune it. The layout is part of the model.',
+  quiz:[{q:'What is a chat template?',o:['The exact layout of special tokens around roles and turns','A slide layout','A prompt library'],a:0,why:'The model learned this layout during fine-tuning.',hint:'Open the first tab.'},
+        {q:'You fine-tune with a different layout than the model was trained on. What is the risk?',o:['Worse answers and replies that do not stop','Nothing','A faster model'],a:0,why:'The model sees a format it never learned to follow.',hint:'Look at the third tab.'}],
+  links:[['Instruction tuning',PH('10-llms-from-scratch/06-instruction-tuning-sft')]]});
+
+lesson(10,{id:'trainer',short:'A fine-tuning run',title:'A fine-tuning run is five steps, and the eval curve tells you when to stop',tag:HF+', chapter 3',
+  lead:'The Hugging Face Trainer wraps the training loop: you give it a model, settings, a training set and an eval set. The steps are always the same: get data, tokenize it, train, evaluate, save. Watch two numbers while it runs. Training loss should fall. Eval loss falls too, until the model starts memorizing the training set. That turning point is where more epochs stop helping.',
+  demo:'trainer',takeaway:'Train loss always falls. Eval loss tells the truth. Stop at its lowest point.',
+  quiz:[{q:'Training loss keeps falling but eval loss rises. What is happening?',o:['Overfitting: the model memorizes the training set','The model is perfect','The learning rate is zero'],a:0,why:'It fits training data better and unseen data worse.',hint:'Drag the epochs slider past 5.'},
+        {q:'Which data do you use to decide when to stop?',o:['A separate eval set','The training set','Your phone'],a:0,why:'Only unseen data shows real quality.',hint:'It is the second number.'}],
+  links:[['Instruction tuning',PH('10-llms-from-scratch/06-instruction-tuning-sft')],['Fine-tuning and LoRA',PH('11-llm-engineering/08-fine-tuning-lora')]]});
+
+lesson(10,{id:'grpo',short:'GRPO and reasoning models',title:'GRPO: sample a group of answers and reward the ones better than average',tag:HF+', chapter 12',
+  lead:'Reasoning models are trained with reinforcement learning on problems that have a checkable answer, such as math or code. In GRPO, the model writes a group of answers to the same question. Each answer gets a score, for example one for correct and zero for wrong. An answer is rewarded by how far its score is above the group average. There is no separate judge model to train, and no learned value network.',
+  demo:'grpo',takeaway:'Score a group, compare each answer to the group average, push up the above-average ones. A checkable answer replaces the judge.',
+  quiz:[{q:'In a group of 4 answers, 3 are correct and 1 is wrong. Which gets the biggest push?',o:['The wrong one gets pushed down the most, the right ones up a little','All four equally','Only the first'],a:0,why:'The rare outcome is further from the average, so it moves the most.',hint:'Click answers in the demo and read the advantages.'},
+        {q:'What does GRPO need that RLHF with a reward model needs and GRPO does not?',o:['A separate trained judge','A prompt','A GPU'],a:0,why:'A checkable answer gives the score directly.',hint:'Think about who gives the score.'}],
+  links:[['Reward modeling and RLHF',PH('09-reinforcement-learning/09-reward-modeling-rlhf')],['DPO and friends',PH('18-ethics-safety-alignment/03-direct-preference-optimization-family')]]});
+
+lesson(11,{id:'open-closed',short:'Open or closed models',title:'Closed API or open weights: pick by constraint, not by taste',tag:RM+' and Phase 10, lesson 14: Open Models',
+  lead:'A closed model, such as GPT, Claude or Gemini, is used through the provider\'s API: you never see the weights. An open-weight model, such as Llama, Mistral, DeepSeek, Qwen or Gemma, can be downloaded and run on your own machines. "Open weights" is not always "open source": check the license. Closed models are the fast start and often top quality. Open weights give control over data, cost at scale and deep customization.',
+  demo:'openclosed',takeaway:'Start with an API. Move to open weights when data rules, steady high volume or deep customization make it worth running your own.',
+  quiz:[{q:'Customer data must never leave your network. Which fits?',o:['Open weights on your own servers','A public closed API','Either, it does not matter'],a:0,why:'You control where the model runs.',hint:'Look at the second card.'},
+        {q:'"Open weights" means the same as "open source".',o:['False: check the license','True'],a:0,why:'Some licenses limit commercial use or large companies.',hint:'Read the lead.'}],
+  links:[['Open model walkthroughs',PH('10-llms-from-scratch/14-open-models-architecture-walkthroughs')]]});
+
+lesson(11,{id:'choose-model',short:'Choosing a model',title:'Choose the cheapest model that passes your own test',tag:RM+' and Phase 17, lesson 16: Model Routing',
+  lead:'Public leaderboards tell you which model is strong in general. They do not tell you which one passes your cases. Write 20 or more real cases, run each candidate, and compare pass rate, price and speed. Then pick the cheapest one that clears the bar. Re-run when a new model ships, because prices and quality change every few months.',
+  demo:'choosemodel',takeaway:'Your cases decide. Set the bar, run the candidates, take the cheapest that passes, and re-check when new models appear.',
+  quiz:[{q:'What is the best way to choose between two models?',o:['Run both on your own test cases','Read a leaderboard only','Pick the newest'],a:0,why:'A leaderboard measures other tasks.',hint:'Look at which model passes your bar.'},
+        {q:'The bar is 90 percent. The cheaper model scores 81. What do you do?',o:['Try a prompt change or a bigger model, then re-test','Ship it anyway','Lower the bar to 80 quietly'],a:0,why:'Never move the bar to fit the model.',hint:'Raise the slider.'}],
+  links:[['Model routing',PH('17-infrastructure-and-production/16-model-routing')],['Managed LLM platforms',PH('17-infrastructure-and-production/01-managed-llm-platforms')]]});
+
+lesson(11,{id:'provider-apis',short:'Provider APIs look alike',title:'Every provider\'s chat API has the same four parts',tag:RM,
+  lead:'OpenAI, Anthropic and Google each have their own request format, but all of them take the same four things: a model name, the conversation so far, some settings such as max tokens and temperature, and optional tools or a response format. Learn one well and the others take an hour. Many other providers and gateways copy the OpenAI shape, so one client can talk to several. SDKs wrap this in functions, but the raw request is what you debug.',
+  demo:'provapi',takeaway:'Model, messages, settings, tools. The names move around, the four parts stay. Keep your own thin wrapper so switching is one file.',
+  quiz:[{q:'Which four parts does every chat API take?',o:['Model, messages, settings, tools or format','Username, password, email, phone','Image, audio, video, text'],a:0,why:'Names differ by provider, the parts do not.',hint:'Compare the tabs.'},
+        {q:'Why keep your own thin wrapper around the provider SDK?',o:['Switching providers then changes one file','It makes calls faster','It is required'],a:0,why:'The rest of your code never sees the provider format.',hint:'Think about the day a provider changes prices.'}],
+  links:[['Structured outputs',PH('11-llm-engineering/03-structured-outputs')],['Function calling',PH('11-llm-engineering/09-function-calling')]]});
+
+lesson(11,{id:'streaming',short:'Streaming responses',title:'Streaming shows the first words in half a second instead of the whole answer in ten',tag:RM,
+  lead:'A model writes one token at a time. A normal call waits for the last token and then returns everything. Streaming sends tokens as they are made, so the user starts reading right away. Total time is the same. Time to first token is what drops, and that is what makes an app feel fast. The cost is more code: you handle partial text, and you must handle an error halfway through.',
+  demo:'streaming',takeaway:'Streaming does not make the model faster. It makes the wait feel shorter, because the first words arrive early.',
+  quiz:[{q:'What does streaming change?',o:['When the user sees the first words','How good the answer is','The price per token'],a:0,why:'Total time stays about the same.',hint:'Compare the two timers.'},
+        {q:'What extra case must streaming code handle?',o:['An error halfway through the answer','Nothing extra','A faster GPU'],a:0,why:'You may already have shown half the text.',hint:'Think about a connection dropping.'}],
+  links:[['Inference metrics',PH('17-infrastructure-and-production/08-inference-metrics-goodput')]]});
+
+lesson(11,{id:'metadata-filter',short:'Filter by metadata',title:'Filter first, then search, or you may get fewer results than you asked for',tag:'Behind Phase 11, lesson 7: Advanced RAG',
+  lead:'Each chunk can carry metadata: a department, a date, a customer, a permission group. A metadata filter limits the search to chunks that match, such as "only HR documents from this year". There are two ways. A pre-filter removes chunks before the similarity search, so you still get your top results. A post-filter searches first and filters afterward, so the filter can remove most of your results and leave too few. Permissions should always be a pre-filter.',
+  demo:'metafilter',takeaway:'Pre-filter when you can. Post-filtering can return fewer results than asked for. Access rules must always filter before search.',
+  quiz:[{q:'Search returns the top 3, then the filter removes 2. What happened?',o:['A post-filter','A pre-filter','A bigger index'],a:0,why:'Filtering after search throws away results you already counted.',hint:'Switch the demo to post-filter.'},
+        {q:'Where should a "who may see this document" rule apply?',o:['Before the search','After the answer is written','Never'],a:0,why:'Text the user may not see must never reach the model.',hint:'Think about leaks.'}],
+  links:[['Advanced RAG',PH('11-llm-engineering/07-advanced-rag')]]});
+
+lesson(11,{id:'vector-dbs',short:'Picking a vector store',title:'A vector index can be a library, an extension or its own server',tag:'Behind Phase 11, lesson 4: Embeddings, and the roadmap.sh vector database nodes',
+  lead:'Storing embeddings and finding the nearest ones can happen in three places. A library such as FAISS runs inside your app and is the lightest option. An extension such as pgvector adds vector search to a database you already run, so one query can join vectors with ordinary tables and permissions. A dedicated vector database such as Qdrant, Weaviate, Pinecone or Chroma runs as its own service with filters, scaling and operations built in. Product details change fast, so check the current docs before choosing.',
+  demo:'vecdb',takeaway:'Start with the smallest thing that works: a library or the database you already have. Move to a dedicated service when scale and operations demand it.',
+  quiz:[{q:'You already run Postgres and need to join vectors with user permissions. What fits well?',o:['pgvector','A second database for no reason','A spreadsheet'],a:0,why:'One system, one query, one set of permissions.',hint:'Look at the second card.'},
+        {q:'What is the lightest way to try vector search on a laptop?',o:['A library in your own app','A cluster of servers','A cloud contract'],a:0,why:'No service to run or pay for.',hint:'Look at the first card.'}],
+  links:[['Embeddings',PH('11-llm-engineering/04-embeddings')],['Advanced RAG',PH('11-llm-engineering/07-advanced-rag')]]});
+
+lesson(11,{id:'rag-frameworks',short:'Do you need a framework',title:'LangChain and friends: use one when the plumbing is the problem',tag:'Behind Phase 11, lessons 16 and 17: LangGraph and agent framework tradeoffs',
+  lead:'LangChain, LlamaIndex and Haystack ship ready-made pieces: document loaders, splitters, retrievers and connectors to many providers. LangGraph adds stateful workflows with retries and approvals. They save time when you need many integrations or complex state. They cost you extra layers to learn and debug. A short, clear pipeline in plain code is often easier to read, test and change.',
+  demo:'ragfw',takeaway:'Plain code for a simple pipeline. A framework when you need many connectors, shared components or stateful workflows. You can always adopt one later.',
+  quiz:[{q:'One prompt, one model call, one retrieval step. What do you use?',o:['Plain code','A framework with a graph','A cluster'],a:0,why:'The framework would add more than it saves.',hint:'Look at the first card.'},
+        {q:'What is a good reason to adopt a framework?',o:['You need many connectors and stateful workflows with retries','It has a nice logo','Everyone else does'],a:0,why:'It replaces plumbing you would otherwise write.',hint:'Look at the connector card.'}],
+  links:[['LangGraph state machines',PH('11-llm-engineering/16-langgraph-state-machines')],['Agent framework tradeoffs',PH('11-llm-engineering/17-agent-framework-tradeoffs')]]});
+
+lesson(11,{id:'gradio',short:'Wrap a model in a demo',title:'Ten lines of Gradio turn a function into a web demo',tag:'Behind Phase 17, lesson 29: Model Demo Interfaces. The Hugging Face course covers Gradio in chapter 9.',
+  lead:'A demo that people can click beats a notebook they cannot run. Gradio wraps any Python function in a web page: you name the inputs and outputs and call launch. A ready-made chat interface exists for language models. You can share a temporary public link, or host the app on Hugging Face Spaces. Demos are for feedback, not for production: add real authentication and limits before real users.',
+  demo:'gradio',takeaway:'Function in, web page out. Great for feedback and sharing, not a production system.',
+  quiz:[{q:'What does Gradio need from you?',o:['A Python function and its input and output types','A designer','A server cluster'],a:0,why:'It builds the page around the function.',hint:'Open the first tab.'},
+        {q:'Is a Gradio demo ready for production traffic as it is?',o:['No, add authentication and limits first','Yes','Only on Fridays'],a:0,why:'It is built for quick sharing.',hint:'Read the last tab.'}],
+  links:[['Model demo interfaces',PH('17-infrastructure-and-production/29-model-demo-interfaces')]]});
+
+lesson(12,{id:'video',short:'How a model watches video',title:'A video is a stack of frames, and every frame costs tokens',tag:'Behind Phase 12, lessons 8, 17 and 18: video language models and long video',
+  lead:'A model does not watch a video the way you do. The video is sampled into frames, for example one or two per second. Each frame is cut into patches and becomes tokens, like a picture. A ten minute clip at two frames per second is 1,200 images, which may not fit in the context window. So video work is mostly choices: how many frames, how large, and which parts of the clip matter.',
+  demo:'video',takeaway:'Frames per second times seconds times tokens per frame. Sample fewer frames, or only the interesting parts, to stay within the window.',
+  quiz:[{q:'You double the frames per second. What happens to the tokens?',o:['They double','They halve','Nothing'],a:0,why:'Tokens grow with the number of frames.',hint:'Move the fps slider.'},
+        {q:'A long video does not fit. What helps?',o:['Sample fewer frames or only the key parts','Add more music','Lower the resolution to zero'],a:0,why:'Fewer frames means fewer tokens.',hint:'Watch the bar.'}],
+  links:[['Video language models',PH('12-multimodal-ai/17-video-language-temporal-grounding')],['LLaVA OneVision with video',PH('12-multimodal-ai/08-llava-onevision-single-multi-video')]]});
+
+lesson(14,{id:'react',short:'ReAct',title:'ReAct: think, act, look at the result, think again',tag:'Behind Phase 14, lesson 1: The Agent Loop',
+  lead:'ReAct is a prompt pattern from a 2022 paper that became the shape of most agents. The model writes a short thought about what to do next, then an action such as a tool call. Your code runs the action and returns an observation. The model reads it and thinks again, until it can answer. Seeing the thoughts makes the agent easier to debug, and the observations keep it grounded in real data instead of guesses.',
+  demo:'react',takeaway:'Thought, action, observation, repeat. The loop of an agent, written so a person can read each step.',
+  quiz:[{q:'Who runs the action in a ReAct loop?',o:['Your code, not the model','The model itself','The user'],a:0,why:'The model only asks. Your code acts and returns the observation.',hint:'Step through the demo.'},
+        {q:'Why are the thoughts useful?',o:['You can see why the agent chose each step','They make it faster','They are required by law'],a:0,why:'Readable reasoning helps you debug.',hint:'Read the trace.'}],
+  links:[['The agent loop',PH('14-agent-engineering/01-the-agent-loop')]]});
+
+lesson(14,{id:'coding-tools',short:'AI coding tools',title:'Four kinds of AI coding tool, and what you still own',tag:'Behind Phase 0, lesson 8: Editor Setup, and Phase 14, lesson 31: Why Agents Fail',
+  lead:'AI coding tools come in four shapes. Autocomplete finishes the line you are typing. A chat or edit panel in the editor changes the file you point at, in tools such as Cursor and Windsurf. A terminal agent, such as Claude Code or Codex CLI, reads the repo, runs commands and edits many files. A cloud agent works on its own copy and opens a pull request for you to review. Whatever the tool, you own the diff: read it, run the tests, and keep tasks small.',
+  demo:'codingtools',takeaway:'Pick the tool by task size, from autocomplete up to a cloud agent. The tool writes the code. You review and own it.',
+  quiz:[{q:'Which tool shape works across many files and runs commands?',o:['A terminal agent','Autocomplete','A spell checker'],a:0,why:'It reads the repo and runs tests.',hint:'Open the third tab.'},
+        {q:'Who is responsible for the code an AI tool writes?',o:['You, the person who merges it','The tool vendor','Nobody'],a:0,why:'Read the diff and run the tests before merging.',hint:'Read the takeaway.'}],
+  links:[['Editor setup',PH('00-setup-and-tooling/08-editor-setup')],['Why agents fail',PH('14-agent-engineering/31-agent-workbench-why-models-fail')]]});
+
+lesson(17,{id:'self-host',short:'Run models yourself',title:'Local apps for trying models, serving engines for real traffic',tag:'Behind Phase 17, lesson 28: Self-Hosted Serving Selection',
+  lead:'There are two very different ways to run an open model yourself. Local apps such as Ollama and LM Studio download a model and run it on a laptop with one command, usually a shrunk (quantized) version. They are for trying things and private personal use. A serving engine such as vLLM runs on a GPU server and handles many users at once with batching. The model files themselves are usually found on the Hugging Face Hub.',
+  demo:'selfhost',takeaway:'Laptop and learning: a local app. Many users: a serving engine on a GPU server. Both need a model you are allowed to use.',
+  quiz:[{q:'You want to try an open model on your laptop today. What do you use?',o:['A local app such as Ollama or LM Studio','A GPU cluster','A new data center'],a:0,why:'One download and one command.',hint:'Look at the first card.'},
+        {q:'200 people will use the model at the same time. What fits?',o:['A serving engine like vLLM','A laptop app','A spreadsheet'],a:0,why:'It batches many requests on a GPU server.',hint:'Look at the second card.'}],
+  links:[['Self-hosted serving selection',PH('17-infrastructure-and-production/28-self-hosted-serving-selection')]]});
+
+lesson(17,{id:'hub',short:'Share a model on the Hub',title:'Save, describe, push: sharing a model takes four short steps',tag:HF+', chapter 4. Phase 18, lesson 26 covers model cards.',
+  lead:'The Hugging Face Hub is a place to store and share models, datasets and demos, much like GitHub for models. Sharing a model means saving the weights and tokenizer, writing a model card that says what it is for, what data it saw and where it fails, pushing it, and then loading it by name from anywhere. Choose a license on purpose, and never push private or customer data.',
+  demo:'hubpush',takeaway:'Save, write the card, push, load by name. The card matters as much as the weights.',
+  quiz:[{q:'What belongs in a model card?',o:['What it is for, what data it saw, and where it fails','Only the file size','The API key'],a:0,why:'A reader must know when not to use it.',hint:'Open the card step.'},
+        {q:'How does someone else use your model?',o:['Load it by its name on the Hub','Email them the weights','They cannot'],a:0,why:'from_pretrained with your user and model name downloads it.',hint:'Look at the last step.'}],
+  links:[['Model, system and dataset cards',PH('18-ethics-safety-alignment/26-model-system-dataset-cards')]]});
+
+lesson(18,{id:'moderation',short:'Content moderation',title:'A moderation threshold trades blocked bad content against blocked good content',tag:'Behind Phase 18, lesson 29: Moderation Systems',
+  lead:'A moderation model reads text, from users or from your own model, and returns a score per category such as violence or harassment. You choose a threshold. A low threshold blocks more harmful content and also more harmless messages. A high threshold lets more harmful content through. Check both the input and the output, send borderline scores to a person, and test the threshold on real examples from your own product.',
+  demo:'modthresh',takeaway:'There is no perfect threshold. Pick one with your own examples, check inputs and outputs, and route the borderline middle to a person.',
+  quiz:[{q:'You lower the threshold. What usually happens?',o:['More harmful content is blocked, and more harmless messages too','Nothing changes','Fewer messages are checked'],a:0,why:'Both kinds of block go up together.',hint:'Move the slider left.'},
+        {q:'Where should moderation run?',o:['On user input and on model output','Only on input','Only on the logo'],a:0,why:'A safe input can still produce an unsafe answer.',hint:'Think about both directions.'}],
+  links:[['Moderation systems',PH('18-ethics-safety-alignment/29-moderation-systems-openai-perspective-llamaguard')]]});
+
 /* ================= GLOSSARY ================= */
 /* One entry per term. pat = regex source that finds it in lesson text (omit for glossary-only terms). */
 var GLOSSARY=[
@@ -3631,6 +4126,43 @@ var GLOSSARY=[
  {id:'skew',term:'training-serving skew',pat:'training-serving skew|skew',def:'A difference between the feature values or performance seen in training and in serving.'},
  {id:'backfill',term:'backfill',pat:'backfills?',def:'Running a feature definition over past dates to create its history.'},
  {id:'entity',term:'entity',pat:'entity|entities',def:'A thing the data is about, such as a user, a payment or a store. Features and predictions belong to one entity.'},
+ {id:'agi',term:'AGI (artificial general intelligence)',pat:'AGI|artificial general intelligence',def:'A hypothetical system that can learn and do almost any intellectual task a person can, without special setup. No such system exists, and there is no agreed test for it.'},
+ {id:'narrowai',term:'narrow AI',pat:'narrow AI',def:'AI built and tested for a set of tasks, such as translating, writing code or answering questions. Every model in use today is narrow AI, however capable.'},
+ {id:'react',term:'ReAct',pat:'ReAct(?= is|:| loop| pattern| prompt)',def:'A pattern where a model writes a short thought, then an action, reads the result (the observation), and repeats until it can answer. It is the shape of most agent loops.'},
+ {id:'topk',term:'top-k',pat:'top-k',def:'A sampling setting that keeps only the k most likely next words and drops the rest before choosing.'},
+ {id:'reppen',term:'repetition penalty',pat:'repetition penalty',def:'A sampling setting that lowers the score of words the model already used, to stop loops. Too high a value makes it avoid words it needs again.'},
+ {id:'openweight',term:'open-weight model',pat:'open[- ]weights?',def:'A model whose trained weights you can download and run yourself, such as Llama, Mistral, DeepSeek, Qwen or Gemma. It is not always open source, so read the license.'},
+ {id:'ollama',term:'Ollama and LM Studio',pat:'Ollama|LM Studio',def:'Desktop tools that download an open model and run it on your own computer with one command or a few clicks. Good for trying models and private use.'},
+ {id:'servingeng',term:'serving engine',pat:'serving engines?|vLLM',def:'Software that runs a model on a GPU server and serves many users at once by batching their requests. vLLM is a popular one.'},
+ {id:'hubhf',term:'Hugging Face Hub',pat:'Hugging Face Hub',def:'A site for storing and sharing models, datasets and demos, like GitHub for machine learning. You load a model from it by name.'},
+ {id:'metafilter',term:'metadata filter',pat:'metadata filters?|pre-filter|post-filter',def:'A rule that limits retrieval to chunks with matching labels, such as department or year. A pre-filter applies before the search. A post-filter applies after, and can leave too few results.'},
+ {id:'vectordb',term:'vector database',pat:'vector databases?|vector store',def:'A system that stores embeddings and finds the nearest ones quickly. It can be a library, a database extension or a separate service.'},
+ {id:'faiss',term:'FAISS and pgvector',pat:'FAISS|pgvector',def:'FAISS is a library for nearest-neighbor search that runs inside your app. pgvector adds vector search to the Postgres database.'},
+ {id:'langchain',term:'LangChain, LlamaIndex, Haystack',pat:'LangChain|LlamaIndex|Haystack',def:'Frameworks with ready-made parts for LLM apps: loaders, splitters, retrievers and connectors. They save plumbing and add layers to learn and debug.'},
+ {id:'stt',term:'speech to text (ASR)',pat:'speech to text|ASR',def:'A model that turns spoken audio into written words. Also called automatic speech recognition.'},
+ {id:'tts',term:'text to speech (TTS)',pat:'text to speech|TTS',def:'A model that turns written text into spoken audio.'},
+ {id:'whisper',term:'Whisper',pat:'Whisper',def:'A popular open speech recognition model that turns audio into text in many languages.'},
+ {id:'encoderonly',term:'encoder',pat:'encoder-only|encoder',def:'The part of a transformer that reads all the input at once and builds a meaning for each piece. BERT is encoder-only and suits labeling and tagging.'},
+ {id:'decoderonly',term:'decoder',pat:'decoder-only|decoder',def:'The part of a transformer that writes one token at a time and only looks backward. GPT-style chat models are decoder-only.'},
+ {id:'encdec',term:'encoder-decoder',pat:'encoder-decoder',def:'A transformer with both parts: the encoder reads the whole input, then the decoder writes a new output. T5 and BART are examples, used for translation and summarization.'},
+ {id:'attnmask',term:'attention mask',pat:'attention masks?',def:'A row of ones and zeros that tells the model which tokens are real (1) and which are padding to ignore (0).'},
+ {id:'padding',term:'padding',pat:'padding|pad token',def:'Filler tokens added to shorter sentences so every row in a batch has the same length.'},
+ {id:'bpe',term:'BPE (byte pair encoding)',pat:'BPE|byte pair encoding|WordPiece',def:'A way to build a token vocabulary: start from single characters and keep merging the most common neighboring pair. WordPiece is a close relative.'},
+ {id:'chattpl',term:'chat template',pat:'chat templates?',def:'The exact layout of special tokens a chat model expects around system, user and assistant messages. Use the one that ships with the model.'},
+ {id:'grpo',term:'GRPO',pat:'GRPO',def:'Group Relative Policy Optimization. A reinforcement learning method that samples a group of answers and rewards each one by how far its score is above the group average, with no separate judge model.'},
+ {id:'ner',term:'named entity recognition',pat:'named entity recognition',def:'Tagging the names, places, dates and other entities in text.'},
+ {id:'gradio',term:'Gradio',pat:'Gradio',def:'A Python library that wraps a function in a web page, so people can try a model without running code.'},
+ {id:'sdk',term:'SDK',pat:'SDKs?',def:'Software development kit. A library a provider ships to make its API easier to call from your language.'},
+ {id:'streaming',term:'streaming',pat:'streaming',def:'Sending the answer to the user token by token as it is made, instead of waiting for the whole reply. It lowers time to first token but not total time.'},
+ {id:'trainer',term:'Trainer',pat:'Trainer(?= wraps)',def:'The Hugging Face class that runs a training loop for you, given a model, settings, a training set and an eval set.'},
+ {id:'overfit',term:'overfitting',pat:'overfitting|overfit',def:'When a model memorizes its training data, so training loss keeps falling while results on unseen data get worse.'},
+ {id:'epoch',term:'epoch',pat:'epochs?',def:'One full pass through the training data.'},
+ {id:'finetune',term:'fine-tuning',pat:'fine-tuning|fine-tune[sd]?|fine tuning',def:'Training an existing model a little more on your own examples so it behaves the way you want.'},
+ {id:'logits',term:'logits',pat:'logits?',def:'The raw scores a model gives each option, before a softmax turns them into probabilities.'},
+ {id:'softmax',term:'softmax',pat:'softmax',def:'A step that turns a list of raw scores into probabilities that add up to 1.'},
+ {id:'fps',term:'frames per second (fps)',pat:'frames per second|fps',def:'How many frames are taken from each second of a video. More frames means more tokens.'},
+ {id:'annotator',term:'annotator (labeler)',pat:'labelers?|annotators?',def:'A person who labels data, for example marking each review as positive or negative.'},
+ {id:'threshold',term:'threshold',pat:'thresholds?',def:'A cut-off value. Scores at or above it trigger an action, such as blocking a message.'},
  {id:'curl',term:'curl',pat:'curl',def:'A command-line tool that downloads from a URL. Setup lines like "curl -LsSf <url> | sh" download an installer and run it. The flags mean: follow redirects (L), stay quiet (s), still show errors (S), and fail on server errors (f). Only run "| sh" lines from sources you trust.'},
  {id:'uv',term:'uv',pat:'uv',def:'A fast tool that installs Python versions, creates virtual environments and installs packages. The course uses it instead of plain pip.'},
  {id:'cuda',term:'CUDA',pat:'CUDA',def:'NVIDIA\'s system for running code on its GPUs. PyTorch uses it when you have an NVIDIA card.'},
