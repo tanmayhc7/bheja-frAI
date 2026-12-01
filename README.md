@@ -33,6 +33,8 @@
 
 The web course has **194 short lessons across 20 phases**, from Python and math through transformers, LLM applications, agents, and production. Each lesson includes an interactive demo and a two-question quiz. The glossary explains terms in context, and you can export your progress as JSON.
 
+It is made for everyone, including people who want very little math: each lesson starts from zero, and the math lessons stay at the intuition level. The **Resources** tab in the header lists free places to keep studying and AI certifications you can work toward, and the bottom of the home page links to our other courses, [AlgoLingo](https://github.com/tanmayhc7/AlgoLingo) and [System Design 101](https://tanmayhc7.github.io/SystemDesign101/).
+
 > [!TIP]
 > The offline Mac edition has **193 lessons across 19 phases**. It saves progress on your Mac.
 
@@ -70,6 +72,12 @@ To regenerate an explainer on macOS, render frames with `swift scripts/render-ex
 ffmpeg -framerate 24 -i /tmp/bheja-frames/gradient-descent/%04d.png \
   -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart media/gradient-descent.mp4
 ```
+
+---
+
+## License
+
+bheja frAI is free software, licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0). You can use, study, share, and change it, and if you distribute a modified version, you must share its source under the same license. The course it explains, [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch), is a separate MIT-licensed project by rohitg00.
 
 ---
 
