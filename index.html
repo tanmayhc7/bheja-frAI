@@ -232,8 +232,6 @@ a.chip:hover,.chip:hover{border-color:var(--accent)}
 .crumbs a:hover{color:var(--accent-deep)}
 .crumbs .sep{opacity:.55}
 .crumbs [aria-current]{color:var(--ink);font-weight:500}
-.hero{display:grid;gap:12px;max-width:720px;padding-top:8px}
-.hero h1{font-size:clamp(2rem,5vw,3rem)}
 .hero p{font-size:1.125rem;color:var(--ink2)}
 .cont{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:16px;padding:16px 20px}
 .cont .ct{display:grid;gap:2px;min-width:0;flex:1 1 260px}
@@ -336,26 +334,10 @@ body{background-image:radial-gradient(circle at 8% 4%,color-mix(in srgb,var(--ac
 .theme-icon{width:20px;height:20px;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:1.3rem;letter-spacing:-.02em}
 .brand::before{content:"";width:28px;height:28px;border:3px solid var(--accent);border-radius:50%;background:linear-gradient(var(--accent),var(--accent)) center/100% 7px no-repeat;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 12%,transparent);flex:none}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:30px;align-items:stretch;max-width:none;padding-top:26px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);align-items:center;gap:clamp(24px,4.5vw,56px);padding-top:26px}
 .hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
-.hero h1{max-width:12ch;font-size:clamp(2.5rem,5.8vw,4.45rem);letter-spacing:-.04em}
+.hero h1{max-width:14ch;font-size:clamp(2.55rem,5vw,4.15rem);line-height:1.04;letter-spacing:-.04em}
 .hero p{max-width:58ch}
-.eyebrow{font:700 .7rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:8px}
-.eyebrow::before{content:"";display:inline-block;width:20px;height:2px;border-radius:4px;background:var(--accent)}
-.hero-panel{align-self:end;display:flex;flex-direction:column;gap:18px;padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 92%,transparent),color-mix(in srgb,var(--well) 86%,transparent));box-shadow:0 24px 44px -34px var(--shadow);position:relative;overflow:hidden}
-.hero-panel::after{content:"";position:absolute;width:170px;height:170px;right:-65px;top:-78px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent)}
-.hero-panel-top,.hero-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.live-dot{width:10px;height:10px;border-radius:50%;background:var(--go);box-shadow:0 0 0 5px color-mix(in srgb,var(--go) 16%,transparent);margin-right:5px}
-.hero-stats{display:flex;flex-wrap:wrap;gap:16px}
-.hero-stat{display:flex;flex-direction:column;gap:2px;padding-left:12px;border-left:2px solid var(--line)}
-.hero-stat:first-child{border-left-color:var(--accent)}
-.hero-stat b{font:700 1.45rem/1 var(--f-display);font-variant-numeric:tabular-nums}
-.hero-stat span{font-size:.75rem;color:var(--ink2)}
-.hero-panel-foot{justify-content:flex-start;font:500 .73rem var(--f-mono);color:var(--ink2);padding-top:4px}
-.status-dot{width:7px;height:7px;border-radius:50%;background:var(--go);flex:none}
-.launch-card{border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:0 18px 34px -28px var(--shadow);position:relative;overflow:hidden}
-.launch-card::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--accent)}
-.launch-card .btn{min-width:170px}
 .phase-section{gap:18px}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px}
 .section-head h2{margin-top:7px}
@@ -367,10 +349,27 @@ body{background-image:radial-gradient(circle at 8% 4%,color-mix(in srgb,var(--ac
 .ptile .pn{width:42px;height:42px;border-radius:13px;font-size:1.3rem}
 .ptile .nm{font-size:1.08rem}
 .bar{height:8px}
-@media (max-width:820px){.hero{grid-template-columns:1fr;gap:22px}.hero h1{max-width:13ch}.hero-panel{max-width:560px}.launch-card{padding:18px 20px}}
-@media (max-width:520px){.hero{padding-top:20px}.hero h1{font-size:clamp(2.35rem,12vw,3.6rem)}.hero-panel{padding:19px}.launch-card .btn{min-width:0}.section-head{align-items:flex-start;flex-direction:column;gap:4px}.key{gap:8px 12px}.ptile{min-height:142px;padding:14px}}
+@media (max-width:520px){.hero{padding-top:20px}.section-head{align-items:flex-start;flex-direction:column;gap:4px}.key{gap:8px 12px}.ptile{min-height:142px;padding:14px}}
+/* Featured lesson and desktop chrome */
+.hero .hero-meta{font-size:.9rem;color:var(--ink2)}
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
+.hero-feature{min-width:0;margin:0;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 14px 36px rgba(0,0,0,.13)}
+.hero-feature video{display:block;width:100%;aspect-ratio:16/9;border-radius:11px;background:#101f23}
+.hero-feature figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 4px 2px}
+.hero-feature figcaption strong{display:block;color:var(--ink)}
+.hero-feature figcaption a{font-size:.88rem}
+.watch details{font-size:.9rem;color:var(--ink2)}
+.watch summary{cursor:pointer}
+.watch details ol{margin:8px 0 0;padding-inline-start:24px}
+.watch details li+li{margin-top:4px}
+.mac-titlebar{display:none}
+[data-platform="mac"] .mac-titlebar{display:block;height:32px;-webkit-app-region:drag}
+[data-platform="mac"] body{padding-top:0}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:22px}.hero-feature{width:min(100%,560px)}}
+@media (max-width:520px){.hero h1{font-size:clamp(2.35rem,10vw,3.35rem)}.hero-feature{padding:9px}}
 </style>
 
+<div class="mac-titlebar" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#home">bheja frAI</a>
@@ -4185,6 +4184,8 @@ var GLOSSARY=[
    The full page has all 20 phases. The friends edition leaves out Phase 19 (Capstone Projects).
    To turn it on, run this before the main script: window.EDITION='friends'. The Mac app does that for you. */
 var EDITION=(typeof window.EDITION==='string')?window.EDITION:'full';
+var IS_MAC=window.PLATFORM==='mac';
+if(IS_MAC)document.documentElement.dataset.platform='mac';
 if(EDITION==='friends'){
   PHASES=PHASES.filter(function(p){return p.n!==19});
   GLOSSARY=GLOSSARY.filter(function(g){return g.id!=='capstone'});
@@ -4304,24 +4305,23 @@ function viewHome(v){
   var all=flat(),at=null;try{at=localStorage.getItem(AT)}catch(e){}
   var i=idx(at),started=Object.keys(state.done).length>0||i>=0;
   if(i<0||state.done[all[i].id]){var from=i<0?0:i;i=-1;for(var k=0;k<all.length;k++){var j=(from+k)%all.length;if(!state.done[all[j].id]){i=j;break}}}
-  v.append(h('section',{class:'hero'},
+  var next=all[i],resume=null;
+  if(next){
+    resume=h('div',{class:'hero-actions'},
+      h('a',{class:'btn',id:'continue',href:'#'+next.id},started?'Continue learning':'Start the first lesson',icon('next')),
+      started?h('span',{class:'note',text:'Next: '+next.short}):h('a',{href:'#prereqs',text:'Check prerequisites'}));
+  }else resume=h('p',{class:'note',text:'Course complete. Pick any phase to review it.'});
+  v.append(h('section',{class:'hero','aria-labelledby':'view-title'},
     h('div',{class:'hero-copy'},
-      h('span',{class:'eyebrow',text:'Interactive field guide / AI engineering'}),
-      h('h1',{id:'view-title',tabindex:'-1',text:'Learn the ideas behind AI by moving them around'}),
-      h('p',{text:all.length+' short lessons across '+PHASES.length+' phases. Each one has something to play with and two quick questions.'}),
-      h('p',{class:'note'},'Nothing to install. ',h('a',{href:'#prereqs',text:'See what you need before you start'}))),
-    h('div',{class:'hero-panel'},
-      h('div',{class:'hero-panel-top'},h('span',{class:'eyebrow',text:'Course snapshot'}),h('span',{class:'live-dot','aria-hidden':'true'})),
-      h('div',{class:'hero-stats'},
-        h('div',{class:'hero-stat'},h('b',{text:String(all.length)}),h('span',{text:'short lessons'})),
-        h('div',{class:'hero-stat'},h('b',{text:String(PHASES.length)}),h('span',{text:'phases mapped'})),
-        h('div',{class:'hero-stat'},h('b',{text:'No'}),h('span',{text:'accounts needed'}))),
-      h('div',{class:'hero-panel-foot'},h('span',{class:'status-dot','aria-hidden':'true'}),h('span',{text:'Progress stays in this browser'})))));
-  if(i>=0){var L=all[i],p=PHASES[L.phase];
-    v.append(h('section',{class:'cont launch-card','aria-label':started?'Continue':'Start'},
-      h('div',{class:'ct'},h('span',{text:(started?'Next up in ':'Start with ')+'Phase '+p.n+': '+p.name}),h('strong',{text:L.title})),
-      h('a',{class:'btn',id:'continue',href:'#'+L.id},started?'Continue':'Start the first lesson',icon('next'))));
-  }else v.append(h('section',{class:'cont'},h('div',{class:'ct'},h('strong',{text:'You have finished every lesson here.'}),h('span',{text:'Pick any phase to review it.'}))));
+      h('h1',{id:'view-title',tabindex:'-1',text:'Learn AI by seeing it work'}),
+      h('p',{text:'Move the numbers, watch what changes, and check your understanding with two quick questions.'}),
+      resume,
+      h('p',{class:'hero-meta',text:all.length+' lessons across '+PHASES.length+' phases · '+(IS_MAC?'Works offline':'No account needed')})),
+    h('figure',{class:'hero-feature'},
+      lessonVideo('Gradient descent in 13 seconds',EXPLAINERS['gradient-descent'],'none'),
+      h('figcaption',null,
+        h('div',null,h('strong',{text:'Gradient descent'}),h('span',{class:'note',text:'13-second explainer · silent'})),
+        h('a',{href:'#gradient-descent',text:'Try the interactive lesson'})))));
   var grid=h('div',{class:'tiles'});
   PHASES.forEach(function(p){var t=p.lessons.length,d=doneIn(p),full=t>0&&d===t,gi=groupOf(p.n),show=p.lessons.slice(0,3);
     var ul=h('ul');show.forEach(function(L){ul.append(h('li',{text:L.short}))});
@@ -4334,7 +4334,7 @@ function viewHome(v){
   });
   var key=h('ul',{class:'key','aria-label':'Colour key'});GROUPS.forEach(function(g,i){key.append(h('li',{class:'g'+i},h('span',{class:'dot'}),g[0]))});
   v.append(h('section',{class:'sec phase-section','aria-labelledby':'ph-h'},
-    h('div',{class:'section-head'},h('div',{},h('span',{class:'eyebrow',text:'The learning route'}),h('h2',{id:'ph-h',text:'Phases'})),h('span',{class:'section-note',text:PHASES.length+' paths / '+all.length+' stations'})),
+    h('div',{class:'section-head'},h('h2',{id:'ph-h',text:'Course map'}),h('span',{class:'section-note',text:PHASES.length+' phases · '+all.length+' lessons'})),
     key,grid));
 }
 
@@ -4398,14 +4398,39 @@ function followBox(L){
   });
   return box;
 }
+var EXPLAINERS={
+  'gradient-descent':{src:'media/gradient-descent.mp4',poster:'media/gradient-descent.png',cap:'13 seconds · silent · on-screen captions',transcript:[
+    'Start at a weight of −2 on the curve L(w) = (w − 2)².',
+    'The slope is negative, so each update moves the weight to the right.',
+    'Recalculate the slope at each step. As the weight approaches 2, the slope flattens and the updates shrink.']},
+  rag:{src:'media/rag.mp4',poster:'media/rag.png',cap:'12 seconds · silent · on-screen captions',transcript:[
+    'A traveler asks whether they can bring a bike on the train.',
+    'Search retrieves a passage from the luggage policy that says folding bikes only.',
+    'The model receives the question and the passage together. It can answer “Yes, if it folds” and cite the luggage policy.']}
+};
+function lessonVideo(label,w,preload){
+  var video=h('video',{controls:true,muted:true,playsinline:true,preload:preload,src:w.src,poster:w.poster,'aria-label':label});
+  video.muted=true;
+  return video;
+}
 function watchBox(L){
-  var w=L.watch;if(!w)return null;var box=h('div',{class:'watch'});
-  if(w.kind==='video'){
-    var v=h('video',{controls:true,muted:true,playsinline:true,preload:'metadata',src:w.src,'aria-label':'Video: '+L.short});v.muted=true;
-    box.append(v,h('p',{class:'note',text:w.cap}));return {head:h('h2',{class:'sub',text:'Watch'}),box:box};
+  var w=L.watch,clip=EXPLAINERS[L.id]||(w&&w.kind==='video'?w:null),parts=[];
+  if(clip){
+    var transcript=null;
+    if(clip.transcript){
+      var lines=h('ol');
+      clip.transcript.forEach(function(line){lines.append(h('li',{text:line}))});
+      transcript=h('details',null,h('summary',{text:'Read the transcript'}),lines);
+    }
+    parts.push(h('h2',{class:'sub',text:'Watch the explainer'}),
+      h('div',{class:'watch'},lessonVideo('Video: '+L.short,clip,clip.poster?'none':'metadata'),h('p',{class:'note',text:clip.cap}),transcript));
   }
-  if(WATCH[w.id]){stepper(box,WATCH[w.id]);return {head:h('h2',{class:'sub',text:'Watch it step by step'}),box:box}}
-  return null;
+  if(w&&WATCH[w.id]){
+    var box=h('div',{class:'watch'});
+    stepper(box,WATCH[w.id]);
+    parts.push(h('h2',{class:'sub',text:'Watch it step by step'}),box);
+  }
+  return parts;
 }
 function viewLesson(v,i){
   var all=flat(),L=all[i],p=PHASES[L.phase],k=p.lessons.indexOf(L)+1,root=h('article',{class:'panel',id:'lesson'});
@@ -4417,7 +4442,7 @@ function viewLesson(v,i){
   if(L.cmds){cmds=h('div',{class:'cmd'},h('h2',{class:'sub',text:'Run it for real'}));L.cmds.forEach(function(c){cmds.append(h('p',{class:'note'},gl(c[0],seen)),codeBox('cmd-'+L.id+'-'+(cmdN++),c[1]))})}
   var wb=watchBox(L),follow=followBox(L);
   [h('h1',{id:'lesson-title',tabindex:'-1',text:L.title}),h('p',{class:'tag',text:L.tag}),LESSON_PRE[L.id]?h('p',{class:'lpre'},h('strong',{text:'Before this lesson: '}),LESSON_PRE[L.id]==='Nothing'?'nothing needed.':'the course asks for '+LESSON_PRE[L.id]+'. ',h('a',{href:'#prereqs',text:'All prerequisites'})):null,h('p',{class:'lead'},leadN),
-    wb&&wb.head,wb&&wb.box,h('h2',{class:'sub',text:'Try it'}),demo,h('p',{class:'takeaway'},takeN),buildQuiz(i),follow,cmds,links].forEach(function(n){if(n)root.append(n)});
+    ...wb,h('h2',{class:'sub',text:'Try it'}),demo,h('p',{class:'takeaway'},takeN),buildQuiz(i),follow,cmds,links].forEach(function(n){if(n)root.append(n)});
   var nav=h('nav',{class:'lnav','aria-label':'More lessons'},
     i>0?h('a',{class:'btn ghost',href:'#'+all[i-1].id},icon('prev'),all[i-1].short):h('span'),
     i<all.length-1?h('a',{class:'btn ghost',href:'#'+all[i+1].id},all[i+1].short,icon('next')):h('span'));
@@ -4573,6 +4598,7 @@ function init(){
   load();stats();
   initProgressFiles();
   $('#gl-link').setAttribute('href',GLURL+'#glossary');
+  if(IS_MAC)$('#progress-files .note').textContent='Progress saves on this Mac. Download a backup or load a file to replace your saved progress.';
   $('#theme').addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme');var dark=c?c==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.setAttribute('data-theme',dark?'light':'dark');redraws.forEach(function(f){f()})});
   try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){redraws.forEach(function(f){f()})})}catch(e){}

@@ -2,64 +2,52 @@
 
 # bheja frAI
 
-**Learn AI engineering on your Mac. Short lessons, live demos, quick quizzes.**
+**Learn AI by seeing it work.** Change a learning rate, follow a retrieved passage into a prompt, then check what you understood.
 
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-0B7A8A?style=for-the-badge&logo=apple&logoColor=white)
-![Apple silicon and Intel](https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-supported-0B7A8A?style=for-the-badge)
-![Works offline](https://img.shields.io/badge/Works-offline-0B7A8A?style=for-the-badge)
+[Start learning in your browser](https://tanmayhc7.github.io/bheja-frAI/) · [Download for Mac](https://github.com/tanmayhc7/bheja-frAI/releases/latest)
+
+[![Gradient descent explainer showing a weight moving down a loss curve](media/gradient-descent.png)](https://tanmayhc7.github.io/bheja-frAI/#gradient-descent)
 
 </div>
 
----
+## Try a lesson
 
-## What you get
-
-- **193 short lessons across 19 phases**, from vectors and model evaluation to LLMs, agents, and production systems
-- **An interactive demo and a two-question quiz** in every lesson
-- **A glossary** that opens at the word you tapped
-- **XP, streaks, and a progress file** you can export and import as a JSON backup
-- **No account, no internet, no tracking.** Your progress stays inside the app.
-
-| Area | Example topics |
+| Lesson | What you can explore |
 | --- | --- |
-| Foundations | Python environments, vectors, gradient descent, precision and recall |
-| Models and modalities | Transformers, tokenization, diffusion, vision, audio |
-| LLM applications | RAG, structured outputs, tool calling, evaluation |
-| Agents and workflows | MCP, agent loops, approval gates, handoffs |
-| Production and safety | Serving costs, observability, rollout, guardrails |
-| ML system design | Baselines, drift monitoring, feature stores, interview practice |
+| [Gradient descent](https://tanmayhc7.github.io/bheja-frAI/#gradient-descent) | Follow the loss downhill in 13 seconds, then change the learning rate and see when it overshoots. |
+| [Retrieval-augmented generation](https://tanmayhc7.github.io/bheja-frAI/#rag) | In 12 seconds, follow a question from document search to an answer with a source. Then step through the full demo. |
 
-## Install
+The web course has **194 short lessons across 20 phases**, from Python and math through transformers, LLM applications, agents, and production. Each lesson includes an interactive demo and a two-question quiz. The glossary explains terms in context, and you can export your progress as JSON.
 
-1. **Pick your download.** Apple menu → **About This Mac** shows your chip.
+The offline Mac edition has **193 lessons across 19 phases**. It saves progress on your Mac.
 
-   | Your Mac | File |
-   | --- | --- |
-   | Apple silicon (M1 or newer) | `bheja-frAI-mac-arm64.zip` |
-   | Intel | `bheja-frAI-mac-x64.zip` |
+## Install on Mac
 
-2. **Unzip it** and drag **bheja frAI** into your **Applications** folder.
-3. **Open it the first time with one extra step.** The app is not notarized by Apple, so macOS asks you to confirm. Use whichever is easiest:
+Requires **macOS 13 or newer**. Open **Apple menu → About This Mac** to find your chip.
 
-   | Option | Steps |
-   | --- | --- |
-   | Right click | Right click the app → **Open** → **Open** |
-   | Settings | If macOS only offers *Move to Trash*: **System Settings → Privacy & Security** → scroll down → **Open Anyway** |
-   | Terminal | `xattr -cr "/Applications/bheja frAI.app" && codesign --force --deep --sign - "/Applications/bheja frAI.app"` |
+| Your Mac | Download from the [latest release](https://github.com/tanmayhc7/bheja-frAI/releases/latest) |
+| --- | --- |
+| Apple silicon (M1 or newer) | `bheja-frAI-mac-arm64.zip` |
+| Intel | `bheja-frAI-mac-x64.zip` |
 
-   You only do this once. After that it opens like any other app.
-
-> Needs **macOS 13 (Ventura)** or newer.
+Unzip the download, then drag **bheja frAI** into **Applications**. The release is not notarized by Apple. If macOS blocks the first launch, open **System Settings → Privacy & Security**, scroll to the message about bheja frAI, and choose **Open Anyway**.
 
 ## Build it yourself
 
-You need Node.js, npm, Python 3, and `zip`.
+Open `index.html` to preview the web course. Build the Mac app with Node.js, npm, Python 3, and `zip` installed.
 
 ```sh
 bash mac/build.sh
 ```
 
-The script packages the app for Apple silicon and Intel and writes both zips to `mac/_build/dist/`. If [`rcodesign`](https://github.com/indygreg/apple-platform-rs) is installed it also ad-hoc signs the apps.
+The script writes both architectures to `mac/_build/dist/`. If [`rcodesign`](https://github.com/indygreg/apple-platform-rs) is installed, the script ad-hoc signs them.
+
+To regenerate an explainer on macOS, render frames with `swift scripts/render-explainers.swift /tmp/bheja-frames`, then encode the frames with FFmpeg.
+
+```sh
+ffmpeg -framerate 24 -i /tmp/bheja-frames/gradient-descent/%04d.png \
+  -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart media/gradient-descent.mp4
+```
 
 ## Credits
 
