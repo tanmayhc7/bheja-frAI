@@ -73,6 +73,12 @@ ffmpeg -framerate 24 -i /tmp/bheja-frames/gradient-descent/%04d.png \
 
 ---
 
+## License
+
+bheja frAI is free software, licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0). You can use, study, share, and change it, and if you distribute a modified version, you must share its source under the same license. The course it explains, [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch), is a separate MIT-licensed project by rohitg00.
+
+---
+
 ## 🙏 Credits
 
 bheja frAI is an independent companion to [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch), the MIT-licensed course by rohitg00. Demo numbers are illustrative.
