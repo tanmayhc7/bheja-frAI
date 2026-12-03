@@ -7,12 +7,9 @@
 **Learn AI by seeing it work.** Change a learning rate, follow a retrieved passage into a prompt, then check what you understood.
 
 [![Start learning in your browser](https://img.shields.io/badge/Start%20learning-in%20your%20browser-0B7A8A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tanmayhc7.github.io/bheja-frAI/)
-[![Download for Mac](https://img.shields.io/badge/Download-for%20Mac-181818?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/tanmayhc7/bheja-frAI/releases/latest)
 
-![194 lessons](https://img.shields.io/badge/lessons-194-0B7A8A?style=flat-square)
-![20 phases](https://img.shields.io/badge/phases-20-3FB68B?style=flat-square)
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-555?style=flat-square&logo=apple&logoColor=white)
-![Works offline on Mac](https://img.shields.io/badge/Mac%20edition-offline-F28C4B?style=flat-square)
+![193 lessons](https://img.shields.io/badge/lessons-193-0B7A8A?style=flat-square)
+![19 phases](https://img.shields.io/badge/phases-19-3FB68B?style=flat-square)
 
 [![Gradient descent explainer showing a weight moving down a loss curve](media/gradient-descent.png)](https://tanmayhc7.github.io/bheja-frAI/#gradient-descent)
 
@@ -31,40 +28,15 @@
 
 ### 📚 What's in the course
 
-The web course has **194 short lessons across 20 phases**, from Python and math through transformers, LLM applications, agents, and production. Each lesson includes an interactive demo and a two-question quiz. The glossary explains terms in context, and you can export your progress as JSON.
+The web course has **193 short lessons across 19 phases**, from Python and math through transformers, LLM applications, agents, and production. Each lesson includes an interactive demo and a two-question quiz. The glossary explains terms in context, and you can export your progress as JSON.
 
 It is made for everyone, including people who want very little math: each lesson starts from zero, and the math lessons stay at the intuition level. The **Resources** tab in the header lists free places to keep studying and AI certifications you can work toward, and the bottom of the home page links to our other courses, [AlgoLingo](https://tanmayhc7.github.io/AlgoLingo/) and [System Design 101](https://tanmayhc7.github.io/SystemDesign101/).
 
-> [!TIP]
-> The offline Mac edition has **193 lessons across 19 phases**. It saves progress on your Mac.
-
 ---
 
-## 🍎 Install on Mac
+## 🛠️ Work on it locally
 
-> Requires **macOS 13 or newer**. Open **Apple menu → About This Mac** to find your chip.
-
-| Your Mac | Download from the [latest release](https://github.com/tanmayhc7/bheja-frAI/releases/latest) |
-| --- | --- |
-| Apple silicon (M1 or newer) | `bheja-frAI-mac-arm64.zip` |
-| Intel | `bheja-frAI-mac-x64.zip` |
-
-Unzip the download, then drag **bheja frAI** into **Applications**.
-
-> [!NOTE]
-> The release is not notarized by Apple. If macOS blocks the first launch, open **System Settings → Privacy & Security**, scroll to the message about bheja frAI, and choose **Open Anyway**.
-
----
-
-## 🛠️ Build it yourself
-
-Open `index.html` to preview the web course. Build the Mac app with Node.js, npm, Python 3, and `zip` installed.
-
-```sh
-bash mac/build.sh
-```
-
-The script writes both architectures to `mac/_build/dist/`. If [`rcodesign`](https://github.com/indygreg/apple-platform-rs) is installed, the script ad-hoc signs them.
+Open `index.html` in a browser to preview the course. It is a single self-contained file.
 
 To regenerate an explainer on macOS, render frames with `swift scripts/render-explainers.swift /tmp/bheja-frames`, then encode the frames with FFmpeg.
 
