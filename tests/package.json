@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "smoke": "node smoke.js",
-    "smoke-canvas": "node smoke-canvas.js"
+    "smoke-canvas": "node smoke-canvas.js",
+    "streak": "node streak.js"
   },
   "devDependencies": {
     "jsdom": "^26.0.0"
