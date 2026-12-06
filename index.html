@@ -513,12 +513,18 @@ function flat(){var o=[];PHASES.forEach(function(p){p.lessons.forEach(function(l
 /* ---------- state ---------- */
 var KEY='afs-progress-v1';
 var state={xp:0,done:{},streak:0,last:''};
-function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&typeof o==='object'){state.xp=+o.xp||0;state.done=o.done||{};state.streak=+o.streak||0;state.last=o.last||'';}}}catch(e){}}
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&typeof o==='object'){state.xp=+o.xp||0;state.done=o.done||{};state.streak=+o.streak||0;state.last=normDay(o.last);}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function dstr(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function bump(){var t=dstr(new Date());if(state.last===t)return;var y=dstr(new Date(Date.now()-864e5));state.streak=(state.last===y)?state.streak+1:1;state.last=t}
+/* Days are stored as Y-M-D without zero padding. Accept a padded date too (for example from an edited progress file). */
+function normDay(v){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(typeof v==='string'?v.trim():'');return m?(+m[1])+'-'+(+m[2])+'-'+(+m[3]):''}
+/* Yesterday by calendar, not by 24 hours, so days that daylight saving makes 23 or 25 hours long still count. */
+function yday(){var d=new Date();d.setDate(d.getDate()-1);return dstr(d)}
+function bump(){var t=dstr(new Date());if(state.last===t)return;state.streak=(state.last===yday())?state.streak+1:1;state.last=t}
+/* A streak only counts while the last study day is today or yesterday. */
+function liveStreak(){return state.last===dstr(new Date())||state.last===yday()?state.streak:0}
 function stats(){var ids={};flat().forEach(function(l){ids[l.id]=1});var n=Object.keys(state.done).filter(function(k){return ids[k]}).length;
-  $('#st-xp').textContent=state.xp;$('#st-streak').textContent=state.streak;$('#st-done').textContent=n;$('#st-total').textContent=flat().length}
+  $('#st-xp').textContent=state.xp;$('#st-streak').textContent=liveStreak();$('#st-done').textContent=n;$('#st-total').textContent=flat().length}
 
 /* ---------- helpers ---------- */
 var redraws=[];
@@ -4464,7 +4470,7 @@ function pfExport(){
     L[l.id]={phase:p.n,title:l.title,done:!!d,xp:d?(d.xp||0):0}})});
   return {format:PF_FORMAT,version:1,updated:new Date().toISOString(),
     howToEdit:'To mark a lesson finished, change its "done" to true. To un-mark it, set false. Do not rename ids or add lessons. Optionally change "xp" (default 10 per finished lesson is used if it is 0). Save the file, then open the About page and press Load progress file.',
-    streak:state.streak,lastStudyDay:state.last,totalXp:state.xp,lessons:L};
+    streak:liveStreak(),lastStudyDay:state.last,totalXp:state.xp,lessons:L};
 }
 function pfImport(o){
   if(!o||o.format!==PF_FORMAT||!o.lessons||typeof o.lessons!=='object')throw new Error('This is not a progress file from this page.');
@@ -4474,7 +4480,7 @@ function pfImport(o){
     if(!ids[k]){skipped++;return}
     if(e&&e.done===true){var x=Math.max(0,+e.xp||0)||10;done[k]={xp:x};xp+=x;n++}});
   state.done=done;state.xp=xp;
-  state.streak=Math.max(0,parseInt(o.streak,10)||0);state.last=typeof o.lastStudyDay==='string'?o.lastStudyDay:'';
+  state.streak=Math.max(0,parseInt(o.streak,10)||0);state.last=normDay(o.lastStudyDay);
   save();stats();
   return {n:n,skipped:skipped};
 }
